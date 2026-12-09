@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Christmas Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful winter-night adventure for 10-year-olds
+   IDEA: a sleigh journey through the English-speaking world, one station per Christmas tradition
+   PICTURE: full-width night landscape from London to Sydney with a lantern path and stations
+   COLOUR and TYPE: night blue, snow white, holly red, star gold; Mountains of Christmas + Fredoka
+   LAYOUT: slim header with key slots, map as hero, modal cards for questions, animated clips as rewards */
+:root{color-scheme:dark;--bg:#0c1d36;--bg2:#13294a;--snow:#eef4fb;--ink:#eef4fb;--mute:#a9bcd6;--red:#c8243a;--gold:#f4b938;--green:#3fb37f;--card:#fdfcf8;--cink:#14243d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+header{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px)}
+h1{font:700 clamp(30px,5vw,48px)/1.05 "Mountains of Christmas",Fredoka,serif;margin:0;color:var(--snow);text-wrap:balance}
+h1 small{display:block;font:500 16px/1.3 Fredoka,sans-serif;color:var(--mute);margin-top:4px}
+.hud{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.keys{display:flex;gap:6px}
+.key{width:38px;height:44px;border-radius:8px;border:2px dashed #3a5a86;display:grid;place-items:center;font:700 22px Fredoka;color:var(--gold)}
+.key.got{border:2px solid var(--gold);background:#1d3760;box-shadow:0 0 12px #f4b93866}
+.stars{font-weight:600;color:var(--gold);white-space:nowrap}
+.ghost{background:none;border:1px solid #3a5a86;color:var(--mute);border-radius:999px;padding:8px 14px;min-height:44px}
+main{position:relative;z-index:2;padding:0 max(2vw,8px) 24px;max-width:1240px;margin:0 auto}
+.mapwrap{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px #0008}
+#map{display:block;width:100%;height:auto}
+.st{cursor:pointer}
+.st circle.ring{fill:#13294a;stroke:#3a5a86;stroke-width:4}
+.st.open circle.ring{fill:var(--red);stroke:var(--gold)}
+.st.done circle.ring{fill:var(--green);stroke:#d9f5e6}
+.st text{font:600 19px Fredoka;fill:var(--snow);paint-order:stroke;stroke:#0c1d36;stroke-width:5px;text-anchor:middle}
+.st .ico{font-size:26px;stroke:none}
+.st.open .pulse{animation:pulse 1.6s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.9)}}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 32px;padding:22px 8px 0;color:var(--mute);max-width:1000px}
+.intro b{color:var(--snow)}
+.ov{position:fixed;inset:0;z-index:5;background:#050d1acc;display:none;align-items:center;justify-content:center;padding:16px}
+.ov.on{display:flex}
+.card{background:var(--card);color:var(--cink);border-radius:18px;width:min(700px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:clamp(18px,4vw,32px);box-shadow:0 20px 60px #000a;border-top:10px solid var(--red)}
+.card h2{font:700 clamp(28px,4vw,38px)/1.05 "Mountains of Christmas",Fredoka,serif;margin:0 0 4px;color:var(--red)}
+.card .sub{color:#5a6a82;margin:0 0 16px;font-size:16px}
+.bar{display:flex;gap:5px;margin-bottom:18px}
+.bar i{flex:1;height:8px;border-radius:4px;background:#dfe5ee}
+.bar i.ok{background:var(--green)}.bar i.now{background:var(--gold)}
+.q{font-size:21px;font-weight:500;margin:0 0 6px}
+.qd{color:#5a6a82;margin:0 0 16px;font-size:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.opt,.tile{background:#eef2f8;border:2px solid #cfd8e6;color:var(--cink);border-radius:12px;padding:12px 14px;min-height:48px;text-align:left;font-size:18px}
+.opt:hover,.tile:hover{border-color:var(--cink)}
+.opt.right,.tile.right{background:#d8f3e5;border-color:var(--green)}
+.opt.wrong,.tile.wrong{background:#fbe0e4;border-color:var(--red);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.inrow{display:flex;gap:10px;flex-wrap:wrap}
+.inrow input{flex:1 1 200px;font:500 20px Fredoka;padding:10px 14px;border:2px solid #cfd8e6;border-radius:12px;min-height:48px;color:var(--cink);background:#fff}
+.go{background:var(--red);color:#fff;border:0;border-radius:12px;padding:12px 22px;min-height:48px;font-weight:600;font-size:18px}
+.go.gold{background:var(--gold);color:var(--cink)}
+.go:disabled{opacity:.45;cursor:default}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.match .col{display:grid;gap:8px;align-content:start}
+.tile.sel{border-color:var(--gold);background:#fff4d6}
+.tile.gone{opacity:.35;pointer-events:none}
+.line{min-height:58px;border:2px dashed #cfd8e6;border-radius:12px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.pool .tile,.line .tile{padding:8px 12px;min-height:44px}
+.fb{min-height:28px;margin:14px 0 0;font-weight:500}
+.fb.ok{color:#1f7a50}.fb.no{color:var(--red)}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.reward .letter{display:inline-grid;place-items:center;width:64px;height:72px;border-radius:12px;background:var(--cink);color:var(--gold);font:700 40px Fredoka;margin-right:14px;vertical-align:middle}
+.reward .date{display:inline-block;background:#fff4d6;color:#7a5300;border-radius:999px;padding:2px 12px;font-weight:600;font-size:15px;margin-bottom:8px}
+.reward p{margin:0 0 12px}
+.vid{display:flex;gap:12px;align-items:center;background:var(--cink);color:var(--snow);border-radius:12px;padding:12px 16px;text-decoration:none;margin:6px 0}
+.humbug{display:flex;gap:12px;align-items:center;background:#e6eef7;border:2px dashed #6b4f8a;border-radius:14px;padding:8px 12px;margin:0 0 14px}.humbug b{color:#6b4f8a;font-size:19px}.humbug p{margin:2px 0 0;font-size:15px;color:#3a4a62}
+.subs{font-size:14px;color:#5a6a82;margin:2px 0 8px}
+.vid .pl{flex:none;width:44px;height:44px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.vid small{display:block;color:var(--mute)}
+/* clip player */
+.clip{background:var(--cink);border-radius:14px;overflow:hidden;margin:4px 0 12px}
+.clip .scr{position:relative;aspect-ratio:2/1;background:#0c1d36}
+.clip .scr svg{position:absolute;inset:0;width:100%;height:100%}
+.clip .cap{padding:12px 16px 4px;color:var(--snow);min-height:96px}
+.clip .cap p{margin:0;font-size:19px;font-weight:500}
+.clip .ctl{display:flex;align-items:center;gap:8px;padding:6px 12px 12px}
+.clip .ctl button{width:44px;height:44px;border-radius:50%;border:1px solid #3a5a86;background:#1d3760;color:var(--snow);font-size:16px}
+.clip .dots{display:flex;gap:5px;flex:1}
+.clip .dots i{flex:1;height:6px;border-radius:3px;background:#3a5a86}
+.clip .dots i.on{background:var(--gold)}
+.clip svg *{transform-box:fill-box}
+.tw{animation:tw 1.3s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+.note{animation:note 3.2s linear infinite}
+@keyframes note{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-70px);opacity:0}}
+.sway{transform-origin:50% 0;animation:sway 2.6s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.flick{transform-origin:50% 100%;animation:flick .45s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scaleY(.82) skewX(-4deg)}to{transform:scaleY(1.08) skewX(4deg)}}
+.boots{animation:boots 6s ease-in-out infinite}
+@keyframes boots{0%,15%{transform:translateY(-110px)}35%,60%{transform:translateY(0)}80%,100%{transform:translateY(-110px)}}
+.eat{animation:eat 6s infinite}
+@keyframes eat{0%,45%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
+.full{transform-origin:50% 0;animation:full 6s infinite}
+@keyframes full{0%,55%{transform:scale(1)}65%,92%{transform:scale(1.18)}100%{transform:scale(1)}}
+.pullL{animation:pullL 4s ease-in-out infinite}.pullR{animation:pullR 4s ease-in-out infinite}
+@keyframes pullL{0%,30%{transform:none}42%,88%{transform:translateX(-46px) rotate(-7deg)}100%{transform:none}}
+@keyframes pullR{0%,30%{transform:none}42%,88%{transform:translateX(46px) rotate(7deg)}100%{transform:none}}
+.bang{transform-origin:center;animation:bang 4s infinite}
+@keyframes bang{0%,36%{opacity:0;transform:scale(.2)}42%{opacity:1;transform:scale(1.15)}58%,100%{opacity:0;transform:scale(1.3)}}
+.pop1,.pop2,.pop3{opacity:0}
+.pop1{animation:pop1 4s infinite}.pop2{animation:pop2 4s infinite}.pop3{animation:pop3 4s infinite}
+@keyframes pop1{0%,40%{opacity:0;transform:translateY(10px)}55%,90%{opacity:1;transform:translateY(-92px)}100%{opacity:0}}
+@keyframes pop2{0%,42%{opacity:0;transform:none}58%,90%{opacity:1;transform:translate(-120px,-40px) rotate(-10deg)}100%{opacity:0}}
+@keyframes pop3{0%,44%{opacity:0;transform:none}60%,90%{opacity:1;transform:translate(120px,-36px) rotate(12deg)}100%{opacity:0}}
+.skate{animation:skate 5s ease-in-out infinite alternate}
+@keyframes skate{from{transform:translateX(-170px)}to{transform:translateX(170px)}}
+.skate2{animation:skate 6.5s ease-in-out infinite alternate-reverse}
+.fall{animation:fall 6s linear infinite}
+@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(320px)}}
+.bob{transform-origin:center;animation:bob 2.2s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-10px) rotate(3deg)}}
+.wave{animation:wave 3s linear infinite}
+@keyframes wave{from{transform:translateX(0)}to{transform:translateX(-60px)}}
+.spin{transform-origin:center;animation:spin 18s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.smoke{animation:smoke 3s ease-out infinite}
+@keyframes smoke{0%{opacity:0;transform:translateY(0) scale(.6)}30%{opacity:.7}100%{opacity:0;transform:translateY(-60px) scale(1.4)}}
+.ball{animation:ball 2.4s ease-in-out infinite alternate}
+@keyframes ball{0%{transform:translate(0,0)}50%{transform:translate(110px,-50px)}100%{transform:translate(220px,0)}}
+.blink{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.name input{width:100%;font:500 20px Fredoka;padding:12px 14px;border:2px solid #cfd8e6;border-radius:12px;margin:8px 0 14px}
+.cert{text-align:center}
+.cert .big{font:700 clamp(40px,8vw,64px)/1 "Mountains of Christmas",serif;color:var(--red);margin:10px 0}
+.dep{display:inline-block;vertical-align:middle;margin-left:6px;border:1px solid currentColor;background:none;color:inherit;opacity:.55;border-radius:6px;font:600 11px/1 Fredoka,sans-serif;padding:3px 5px;min-height:0;cursor:pointer}
+.dep:hover,.dep[aria-expanded=true]{opacity:1}
+.de{display:block;font-size:14px;font-weight:400;opacity:.8;margin-top:3px;font-style:italic}
+.de[hidden]{display:none}
+.sp{flex:none;width:44px;height:44px;border:1px solid #cfd8e6;border-radius:12px;background:#eef2f8;color:var(--cink);display:inline-grid;place-items:center;vertical-align:middle;margin-left:8px}
+.clip .sp{background:#1d3760;border-color:#3a5a86;color:var(--snow)}
+.qline{display:flex;align-items:flex-start;gap:4px}.qline .q{flex:1}
+.snd{position:fixed;left:12px;right:12px;bottom:12px;max-width:560px;margin:0 auto;background:#fff;color:#14243d;border:3px solid #14243d;border-radius:18px;padding:12px 14px;z-index:9;font-size:16px;line-height:1.35}
+.snd b{display:block;font-size:19px;margin-bottom:4px}.snd ol{margin:4px 0 8px;padding-left:20px}
+.snd button{min-height:44px;border:0;border-radius:12px;background:var(--gold);font-weight:700;padding:0 16px}
+.diag{background:#eef2f8;border-radius:12px;padding:10px 14px;font-size:16px;line-height:1.5}
+@media(max-width:600px){.intro{grid-template-columns:1fr}.match{gap:6px}.opt,.tile{font-size:16px}.st text{font-size:24px}.key{width:32px;height:38px;font-size:19px}.clip .cap p{font-size:17px}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}.st.open .pulse{animation:none}.opt.wrong,.tile.wrong{animation:none}.clip svg *{animation:none!important}.pop1,.pop2,.pop3{opacity:1}}
+.apo{flex:none;width:52px;min-height:48px;border:2px solid #cfd8e6;border-radius:12px;background:#fff6d6;color:var(--cink);font:700 28px/1 Fredoka,sans-serif;cursor:pointer}
+.apo:active{background:#f4b938}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header>
+  <h1>The Christmas Journey<small>A Christmas adventure in English · Year 5, Unit 1–2<button class="dep" type="button" aria-expanded="false" title="Auf Deutsch anzeigen">DE</button><span class="de" hidden>Eine Weihnachtsreise durch die englischsprachige Welt</span></small></h1>
+  <div class="hud">
+    <div><div style="font-size:13px;color:var(--mute)" title="Geheimwort">The secret word</div><div class="keys" id="keys"></div></div>
+    <div class="stars" id="stars"></div>
+    <button class="ghost" id="lvl" type="button" aria-label="Level / Schwierigkeitsstufe wählen" title="Schwierigkeitsstufe wählen"></button>
+    <button class="ghost" id="reset" type="button" title="Neu starten">Start again</button>
+    <button class="ghost" id="sndTest" type="button" title="Für Lehrkräfte: prüft Pieptöne und Vorlesen">🔊 Tonprobe</button>
+  </div>
+</header>
+<main>
+  <div class="mapwrap"><svg id="map" viewBox="0 0 1000 560" role="img" aria-label="Winterlandschaft von London bis Sydney mit Stationen"></svg></div>
+  <div class="intro">
+    <p><b>How does it work?</b> Click on the red station and answer all the questions. Then you get a letter for the secret word and a short film about Christmas in the English-speaking world.<button class="dep" type="button" aria-expanded="false" title="Auf Deutsch anzeigen">DE</button><span class="de" hidden>So geht's: Klicke auf die rote Station und löse alle Aufgaben. Dann bekommst du einen Buchstaben für das Geheimwort und einen kurzen Film über Weihnachten in englischsprachigen Ländern.</span></p>
+    <p><b>Be careful!</b> At every station you have got <span id="livesTxt"></span> lives. A mistake = one life. No lives? Then start the station again. More lives = more stars ⭐. The last question is from the Humbug – it's very hard! Change your level at the top.<button class="dep" type="button" aria-expanded="false" title="Auf Deutsch anzeigen">DE</button><span class="de" hidden>Achtung: Pro Station hast du Leben. Jeder Fehler kostet ein Leben. Sind alle weg, beginnst du die Station von vorn. Je mehr Leben übrig sind, desto mehr Sterne bekommst du. Die letzte Frage jeder Station stellt der Humbug, ein grummeliger Schneetroll – sie ist besonders schwer. Oben kannst du die Schwierigkeitsstufe wechseln. Der Fortschritt wird pro Stufe in diesem Browser gespeichert.</span></p>
+  </div>
+</main>
+<div class="snd" id="snd" role="alert" hidden>
+  <b>Kein Ton zu hören?</b>
+  <ol>
+    <li>Lauter stellen. Beim iPhone den Stumm-Schalter an der Seite ausschalten.</li>
+    <li>Das Spiel direkt im Browser öffnen (Safari, Chrome oder Edge). In manchen Apps ist das Vorlesen gesperrt.</li>
+    <li>Am Computer: Chrome oder Edge funktionieren am zuverlässigsten.</li>
+  </ol>
+  <button id="sndOk" type="button">OK</button>
+</div>
+<div class="ov" id="ov"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+
+<script>
+/* =====================================================================
+   SPIELDATEN – hier wird der Inhalt gepflegt. Den Rest der Datei nicht ändern.
+   ---------------------------------------------------------------------
+   • grammatikBis: Bis zu welchem Grammatikkapitel (G-Nummer im Buch) die
+     Aufgaben vorkommen. Jetzt 13. Wenn G14–G18 (can, Imperativ, s-Genitiv,
+     of, this/that) dran waren: Zahl auf 18 ändern. Dann erscheinen
+     automatisch die Aufgaben mit g:14 … g:18 und die Etappe „Boxing Day“.
+   • Jede Etappe ist ein Block { ... } in "etappen". "ab:14" heißt: die Etappe
+     erscheint erst, wenn grammatikBis mindestens 14 ist.
+   • "vokabeln": Liste von ["englisch","deutsch"] (Green Line 1, Pick-up A bis
+     Unit 2 Station 2). Daraus baut das Spiel zufällig eine Zuordnungsaufgabe
+     und eine „Was heißt …?“-Frage. Neue Vokabeln = neue Zeile, fertig.
+   • "aufgaben": Grammatikaufgaben, pro Runde werden "aufgabenProRunde" gezogen.
+       {t:"mc", q:"Frage", opts:["A","B","C","D"], a:Nummer der richtigen ab 0, h:"Tipp"}
+       {t:"in", q:"Lückensatz mit ___", a:["richtig","auch richtig"], h:"Tipp"}
+       {t:"in", satz:1, q:"Make a question: …", a:["Lösung 1","Lösung 2", …], h:"Tipp"}  (ganzen Satz schreiben;
+          alle richtigen Varianten in a eintragen; Groß-/Kleinschreibung, Satzzeichen und Kurz-/Langform egal)
+       {t:"order", q:"Bilde den Satz.", de:"deutsch", w:["Wörter","in","richtiger","Reihenfolge."], alt:["Andere richtige Reihenfolge."]}
+          (ab Stufe Elf liegt ein falsches Zusatzwort dabei, z. B. „are“ statt „is“)
+     "g:14" an einer Aufgabe = erst ab grammatikBis 14 dabei.
+     Kurzformen werden automatisch erkannt: "isn't" = "is not" usw.
+   • "clip": der kleine Trickfilm nach der Etappe. "szene" wählt die Animation,
+     "saetze" sind die Untertitel [englisch, deutsch].
+   • "geheimwoerter": ein Buchstabe pro Etappe; das Spiel nimmt das Wort,
+     dessen Länge zur Zahl der aktiven Etappen passt.
+   ===================================================================== */
+window.SPIEL={
+grammatikBis:13,
+aufgabenProRunde:8,
+geheimwoerter:[
+  {wort:"CAROLS", tipp:"Christmas songs in English", de:"So heißen Weihnachtslieder auf Englisch."},            // 6 Etappen
+  {wort:"CRACKER",tipp:"BANG! A paper hat, a joke and a toy", de:"Knallt, und drin sind Papierkrone, Witz und Spielzeug."}, // 7 Etappen
+  {wort:"SNOWFLAKES",tipp:"They're white and cold, and they fall from the sky.", de:"Sie sind weiß und kalt und fallen vom Himmel."},   // 10 Etappen
+  {wort:"DECORATIONS",tipp:"Stars, lights and red balls on the Christmas tree", de:"Sterne, Lichter und Kugeln am Weihnachtsbaum: der Weihnachtsschmuck."} // 11 Etappen (mit Boxing Day)
+],
+stufen:[
+  {id:"flake",name:"Snowflake",ico:"❄️",niveau:"Easy",  texto:"5 lives, tips and the first letter",text:"5 Leben, Tipps, erster Buchstabe wird verraten",leben:5,tipps:true, startHilfe:true, paare:4,vokabelnTippen:false},
+  {id:"elf",  name:"Elf",      ico:"🎁",niveau:"Medium",texto:"3 lives and tips",text:"3 Leben, Tipps nach Fehlern",leben:3,tipps:true, startHilfe:false,paare:5,vokabelnTippen:false},
+  {id:"santa",name:"Santa",    ico:"🎅",niveau:"Expert",texto:"3 lives, no tips, type the words",text:"3 Leben, keine Tipps, Vokabeln tippen",leben:3,tipps:false,startHilfe:false,paare:6,vokabelnTippen:true}
+],
+etappen:[
+{name:"London",kurz:"London",ico:"🎄",thema:"Pick-up A · G1 Plural, G2 be",
+ vokabeln:[["Look!","Schau mal!"],["boy","Junge"],["girl","Mädchen"],["dog","Hund"],["mouse","Maus"],["Sorry!","Entschuldigung!"],["crazy","verrückt"],["parents","Eltern"],["different","anders, unterschiedlich"],["animal","Tier"],["Thank you.","Danke."],["school","Schule"],["big","groß"],["great","großartig"],["favourite","Lieblings-"],["puzzle","Rätsel"],["rat","Ratte"],["rabbit","Kaninchen"],["friend","Freund/in"],["word","Wort"],["the same","der/die/das gleiche"],["colour","Farbe"],["picture","Bild, Foto"],["people","Leute, Menschen"],["thing","Ding, Sache"],["number","Zahl, Nummer"],["please","bitte"],["squirrel","Eichhörnchen"],["horse","Pferd"],["bear","Bär"],["yellow","gelb"],["white","weiß"],["purple","lila"]],
+ aufgaben:[
+ {t:"in",q:"one star – three ___",a:["stars"],h:"Plural: meistens nur -s anhängen."},
+ {t:"in",q:"one family – two ___",a:["families"],h:"-y nach Konsonant wird zu -ies."},
+ {t:"in",q:"one present – five ___",a:["presents"],h:"Plural: -s anhängen."},
+ {t:"in",q:"one mouse – two ___",a:["mice"],h:"Unregelmäßiger Plural, kennst du schon!"},
+ {t:"in",q:"one box – two ___",a:["boxes"],h:"Nach x, s, sh, ch: -es anhängen."},
+ {t:"in",q:"one tree – ten ___",a:["trees"],h:"Plural: -s anhängen."},
+ {t:"mc",q:"one hobby – two ___",opts:["hobbies","hobbys","hobbyes","hobbis"],a:0,h:"-y nach Konsonant wird zu -ies."},
+ {t:"mc",q:"Which plural ends with the sound [ɪz]?",opts:["houses","trees","parks","dogs"],a:0,h:"Nach Zischlauten (s, sh, ch …) spricht man [ɪz]."},
+ {t:"mc",q:"I ___ Emma. I'm from London.",opts:["am","is","are","be"],a:0,h:"I → am"},
+ {t:"in",q:"We ___ in Trafalgar Square. (be)",a:["are"],h:"we → are"},
+ {t:"in",q:"The tree ___ very big. (be)",a:["is"],h:"the tree = it → is"},
+ {t:"mc",q:"The carol singers ___ happy.",opts:["are","is","am","be"],a:0,h:"the singers = they → are"},
+ {t:"mc",q:"Short form: I am",opts:["I'm","Im'","I'am","Iam"],a:0,h:"Das Apostroph ersetzt das a."},
+ {t:"mc",q:"Short form: they are",opts:["they're","their","there","they'are"],a:0,h:"they + are → they're"},
+ {t:"mc",q:"Tom is my friend. ___ is eleven.",opts:["He","She","It","They"],a:0,h:"Tom = er → he"},
+ {t:"mc",q:"Look at the tree! ___ is from Norway.",opts:["It","He","She","They"],a:0,h:"Sachen → it"},
+ {t:"mc",q:"Mia and I are friends. ___ are in Year 5.",opts:["We","They","You","I"],a:0,h:"Mia und ich = wir"},
+ {t:"mc",q:"Mr Smith, you ___ very nice!",opts:["are","is","am","be"],a:0,h:"you → are (auch bei Sie)"},
+ {t:"in",q:"Lily and Ben ___ from London. (be)",a:["are"],h:"Lily and Ben = they → are"},
+ {t:"in",q:"Sherlock is a dog. ___ is a nice dog. (Pronomen)",a:["he"],h:"Tiere, die man persönlich kennt: he oder she"},
+ {t:"order",q:"Bilde den Satz.",de:"Das ist ein großer Weihnachtsbaum.",w:["This","is","a","big","Christmas","tree."]},
+ {t:"order",q:"Bilde den Satz.",de:"Die Lichter sind weiß und gelb.",w:["The","lights","are","white","and","yellow."],alt:["The lights are yellow and white."]},
+ {t:"order",q:"Bilde den Satz.",de:"Wir sind aus Deutschland.",w:["We","are","from","Germany."]},
+ {t:"in",satz:1,q:"Write the sentence in the plural: The star is yellow.",a:["The stars are yellow."],h:"star → stars, is → are"},
+ {t:"in",satz:1,q:"Write the sentence in the plural: The family is from London.",a:["The families are from London."],h:"family → families, is → are"},
+ {t:"in",satz:1,q:"Übersetze ins Englische: „Wir sind Freunde.“",a:["We are friends.","We're friends."],h:"wir = we, sind = are"}
+ ],
+ humbug:[{t:"in",q:"one city – two ___, one mouse – two ___ (zwei Wörter)",a:["cities mice"],h:"-y → -ies, und mouse ist unregelmäßig."},{t:"in",q:"My friends and I ___ from London. Sherlock ___ a nice dog. (be, zwei Wörter)",a:["are is"],h:"we → are, he → is"}],
+ clip:{szene:"london",videos:[{url:"https://www.youtube.com/watch?v=qC0SkK9DVTk",titel:"Christmas tree gifted by Norway lights up Trafalgar Square",info:"Nachrichtenclip, kurz"}],datum:"Ab Anfang Dezember",titel:"The big tree in Trafalgar Square",saetze:[
+  ["This is Trafalgar Square in London.","Das ist der Trafalgar Square, ein großer Platz mitten in London."],
+  ["There's a very big Christmas tree in the square. The tree is from Norway!","Auf dem Platz steht ein riesiger Weihnachtsbaum. Er kommt aus Norwegen!"],
+  ["The tree is a present from Norway – every year! It's a big thank-you.","Seit 1947 schickt Norwegen jedes Jahr einen Baum als Dankeschön für Großbritanniens Hilfe im Zweiten Weltkrieg."],
+  ["People sing Christmas songs at the tree. The songs are called carols.","Am Baum singen Chöre Weihnachtslieder. Auf Englisch heißen sie „carols“."]]}},
+
+{name:"New York",kurz:"New York",ico:"🗽",thema:"Pick-up B · G3 Verneinung von be, G4 Fragen und Kurzantworten",
+ vokabeln:[["day","Tag"],["happy","glücklich"],["to meet","treffen"],["to show","zeigen"],["game","Spiel"],["to want","wollen"],["to play","spielen"],["boring","langweilig"],["fast","schnell"],["cute","niedlich, süß"],["lucky charm","Glücksbringer"],["music","Musik"],["to paint","malen"],["to read","lesen"],["book","Buch"],["to take photos","fotografieren"],["card","Karte"],["magazine","Zeitschrift"],["to watch TV","fernsehen"],["bike","Fahrrad"],["silly","albern, doof"],["toy","Spielzeug"],["cuddly toy","Stofftier"],["guitar","Gitarre"],["lamp","Lampe"],["mirror","Spiegel"],["shelf","Regal"],["rug","Teppich"],["I'm fine.","Mir geht's gut."],["Me too.","Ich auch."]],
+ aufgaben:[
+ {t:"in",q:"I'm ___ twelve. I'm ten.",a:["not"],h:"Verneinung: not"},
+ {t:"mc",q:"The tree ___ small. It's very big!",opts:["isn't","aren't","not","amn't"],a:0,h:"the tree = it → isn't"},
+ {t:"mc",q:"The skaters ___ fast.",opts:["aren't","isn't","not","amn't"],a:0,h:"the skaters = they → aren't"},
+ {t:"in",q:"We ___ from New York. We're from Berlin. (Kurzform)",a:["aren't"],h:"we are not → we aren't"},
+ {t:"in",q:"He ___ my brother. He's my friend. (Kurzform)",a:["isn't"],h:"he is not → he isn't"},
+ {t:"mc",q:"Welche Kurzform gibt es NICHT?",opts:["amn't","isn't","aren't","I'm not"],a:0,h:"Bei am gibt es nur: I'm not."},
+ {t:"mc",q:"___ you from New York? – Yes, I am.",opts:["Are","Is","Am","Be"],a:0,h:"Frage mit you → Are you …?"},
+ {t:"mc",q:"Is the tree big? – Yes, ___.",opts:["it is","it's","he is","it isn't"],a:0,h:"Bei „yes“ immer die Langform: Yes, it is."},
+ {t:"mc",q:"Are you eleven? – No, ___.",opts:["I'm not","I amn't","I not","I am"],a:0,h:"No, I'm not."},
+ {t:"mc",q:"Is Ben at the ice rink? – No, ___.",opts:["he isn't","he aren't","it isn't","he is"],a:0,h:"Ben = he → No, he isn't."},
+ {t:"mc",q:"Are the cookies for Santa? – Yes, ___.",opts:["they are","they're","it is","we are"],a:0,h:"Bei „yes“: Langform → they are"},
+ {t:"in",q:"___ the ice rink big? – Yes, it is.",a:["is"],h:"Subjekt und Verb tauschen: Is …?"},
+ {t:"in",q:"___ your friends in New York? – No, they aren't.",a:["are"],h:"your friends = they → Are …?"},
+ {t:"in",q:"Are you and Tom at home? – Yes, we ___.",a:["are"],h:"Kurzantwort: Yes, we are."},
+ {t:"mc",q:"Is Mrs Brown your teacher? – No, ___.",opts:["she isn't","he isn't","she aren't","she is"],a:0,h:"Mrs Brown = she"},
+ {t:"mc",q:"Long form: The toys aren't new.",opts:["The toys are not new.","The toys is not new.","The toys not are new.","The toys am not new."],a:0,h:"aren't = are not"},
+ {t:"mc",q:"Are you happy? – Yes, ___.",opts:["I am","I'm","I is","I are"],a:0,h:"Bei „yes“ keine Kurzform: Yes, I am."},
+ {t:"in",q:"It's cold. It ___ hot in New York in December. (Kurzform)",a:["isn't"],h:"it is not → isn't"},
+ {t:"order",q:"Bilde die Frage.",de:"Ist der Baum aus Kanada?",w:["Is","the","tree","from","Canada?"]},
+ {t:"order",q:"Bilde den Satz.",de:"Nein, ist er nicht. Er ist aus den USA.",w:["No,","it","isn't.","It's","from","the","USA."]},
+ {t:"order",q:"Bilde den Satz.",de:"Wir sind nicht leise. Wir sind laut!",w:["We","aren't","quiet.","We're","noisy!"]},
+ {t:"in",satz:1,q:"Make it negative: The tree is small.",a:["The tree isn't small.","The tree is not small.","It isn't small.","It is not small.","It's not small.","The tree's not small."],h:"is → isn't"},
+ {t:"in",satz:1,q:"Make a question: Lily is at the ice rink.",a:["Is Lily at the ice rink?"],h:"Is nach vorne: Is Lily …?"},
+ {t:"in",satz:1,q:"Answer with a short answer: Are you from New York? (Nein)",a:["No, I'm not.","No, I am not."],h:"No, I'm not."}
+ ],
+ humbug:[{t:"in",q:"___ you and Lily from New York? – No, we ___. (zwei Wörter)",a:["are aren't"],h:"Frage mit Are …?, Kurzantwort No, we aren't."},{t:"in",q:"Is Ben at the ice rink? – No, he ___. He's at home. (Kurzform)",a:["isn't"],h:"No, he isn't."}],
+ clip:{szene:"nyc",videos:[{url:"https://www.youtube.com/watch?v=IwKMxz4zKy4",titel:"Rockefeller Christmas tree: let the holiday season begin",info:"New York, Baum und Eisbahn"}],datum:"Ab Ende November",titel:"Christmas in New York",saetze:[
+  ["This is New York in the USA.","Das ist New York in den USA."],
+  ["There's a very big Christmas tree at the Rockefeller Center. And there's an ice rink!","Am Rockefeller Center steht jedes Jahr ein riesiger Baum mit tausenden Lichtern, davor ist eine Eislaufbahn."],
+  ["In the USA, Father Christmas is „Santa Claus“.","In den USA heißt Father Christmas „Santa Claus“."],
+  ["On Christmas Eve, there's milk for Santa and there are cookies. Yum!","An Heiligabend stellen Kinder Milch und Kekse (cookies) für Santa hin."]]}},
+
+{name:"Ireland",kurz:"Ireland",ico:"🕯️",thema:"Wiederholung · G1–G4: Plural, be, Verneinung, Fragen",
+ vokabeln:[["thirteen","dreizehn"],["fourteen","vierzehn"],["fifteen","fünfzehn"],["sixteen","sechzehn"],["seventeen","siebzehn"],["eighteen","achtzehn"],["nineteen","neunzehn"],["twenty","zwanzig"],["thirty","dreißig"],["forty","vierzig"],["fifty","fünfzig"],["sixty","sechzig"],["seventy","siebzig"],["eighty","achtzig"],["ninety","neunzig"],["a hundred","hundert"],["black","schwarz"],["blue","blau"],["brown","braun"],["grey","grau"],["orange","orange"],["pink","pink, rosa"],["green","grün"],["red","rot"]],
+ aufgaben:[
+ {t:"in",q:"one candle – six ___",a:["candles"],h:"Plural: -s anhängen."},
+ {t:"in",q:"one church – two ___",a:["churches"],h:"Nach ch: -es anhängen."},
+ {t:"mc",q:"one city – two ___",opts:["cities","citys","cityes","city"],a:0,h:"-y nach Konsonant wird zu -ies."},
+ {t:"mc",q:"Which plural ends with the sound [z]?",opts:["trees","parks","houses","boxes"],a:0,h:"Nach Vokal und weichem Konsonant: [z]."},
+ {t:"mc",q:"The candles ___ in the window.",opts:["are","is","am","be"],a:0,h:"the candles = they → are"},
+ {t:"in",q:"It's Christmas Eve. I ___ very happy! (be)",a:["am"],h:"I → am"},
+ {t:"in",q:"Mr and Mrs Murphy ___ in the sea! (be)",a:["are"],h:"zwei Personen = they → are"},
+ {t:"mc",q:"The cottage ___ big. It's small.",opts:["isn't","aren't","not","am not"],a:0,h:"the cottage = it → isn't"},
+ {t:"mc",q:"We ___ from Ireland. We're from Germany.",opts:["aren't","isn't","not","amn't"],a:0,h:"we → aren't"},
+ {t:"mc",q:"Short form: she is",opts:["she's","she'is","shes","she is'"],a:0,h:"is → 's"},
+ {t:"mc",q:"Are you from Dublin? – Yes, ___.",opts:["I am","I'm","I are","I is"],a:0,h:"Bei „yes“: Langform."},
+ {t:"mc",q:"Is the sea cold? – Yes, ___. Brrr!",opts:["it is","it's","they are","it isn't"],a:0,h:"the sea = it → Yes, it is."},
+ {t:"mc",q:"Is it hot in Ireland in December? – No, ___.",opts:["it isn't","it not","it aren't","it is"],a:0,h:"No, it isn't."},
+ {t:"mc",q:"Is Tom in the water? – No, ___.",opts:["he isn't","he aren't","it isn't","he not"],a:0,h:"Tom = he"},
+ {t:"in",q:"___ the people in the sea? – Yes, they are!",a:["are"],h:"the people = they → Are …?"},
+ {t:"in",q:"___ the candle red? – No, it isn't. It's white.",a:["is"],h:"the candle = it → Is …?"},
+ {t:"order",q:"Bilde den Satz.",de:"Die Kerze ist im Fenster.",w:["The","candle","is","in","the","window."]},
+ {t:"order",q:"Bilde den Satz.",de:"Uns ist nicht kalt. Wir sind glücklich!",w:["We","aren't","cold.","We're","happy!"]},
+ {t:"order",q:"Bilde die Frage.",de:"Kommst du aus Irland?",w:["Are","you","from","Ireland?"]},
+ {t:"in",satz:1,q:"Make a question: The candles are in the windows.",a:["Are the candles in the windows?","Are there candles in the windows?"],h:"Are nach vorne: Are the candles …?"},
+ {t:"in",satz:1,q:"Make it negative: We are in Dublin.",a:["We aren't in Dublin.","We are not in Dublin.","We're not in Dublin."],h:"are → aren't"},
+ {t:"in",satz:1,q:"Write the sentence in the plural: The robin is red and brown.",a:["The robins are red and brown.","The robins are brown and red."],h:"robin → robins, is → are"}
+ ],
+ humbug:[{t:"in",q:"one church – two ___, one family – two ___ (zwei Wörter)",a:["churches families"],h:"ch → -es, -y → -ies"},{t:"in",q:"Is the sea hot? – No, ___ ___. (Kurzantwort)",a:["it isn't"],h:"No, it isn't."}],
+ clip:{szene:"ireland",videos:[{url:"https://www.youtube.com/watch?v=GCYSjjtLPY8",titel:"The Christmas Eve Candle: An Irish Tradition",info:"Die Kerze im Fenster"}],datum:"24th and 25th December",titel:"Christmas in Ireland",saetze:[
+  ["This is Ireland. People here speak English – and Irish!","Das ist Irland. Hier spricht man Englisch und Irisch (Gälisch)."],
+  ["On Christmas Eve, there's a candle in the window. It's a welcome for Mary and Joseph.","An Heiligabend stellen viele Familien eine Kerze ins Fenster, als Willkommen für Maria und Josef und für alle Reisenden."],
+  ["On Christmas morning, lots of people swim in the sea. Brrr – it's very cold!","Am Weihnachtsmorgen springen viele Iren ins eiskalte Meer, oft für einen guten Zweck."],
+  ["„Merry Christmas“ in Irish is „Nollaig Shona“!","„Frohe Weihnachten“ heißt auf Irisch „Nollaig Shona“ (sprich: Nollig Hona)."]]}},
+
+{name:"Christmas Eve",kurz:"Cottage",ico:"🧦",thema:"Unit 1 · G5 Fragewörter, G6 Possessivbegleiter",
+ vokabeln:[["at home","zu Hause"],["family","Familie"],["to live","wohnen, leben"],["flat","Wohnung"],["house","Haus"],["door","Tür"],["chair","Stuhl"],["table","Tisch"],["bed","Bett"],["clock","Uhr"],["wardrobe","Kleiderschrank"],["cupboard","Küchenschrank"],["cooker","Herd"],["living room","Wohnzimmer"],["bedroom","Schlafzimmer"],["kitchen","Küche"],["bathroom","Badezimmer"],["under","unter"],["new","neu"],["small","klein"],["roof","Dach"],["window","Fenster"],["wall","Wand, Mauer"],["fridge","Kühlschrank"],["floor","Fußboden"],["next to","neben"],["in front of","vor"],["behind","hinter"],["garden","Garten"],["loft","Dachboden"],["everywhere","überall"],["biscuit","Keks"]],
+ aufgaben:[
+ {t:"mc",q:"___ is Father Christmas? – He's on the roof!",opts:["Where","Who","What","How old"],a:0,h:"Frage nach dem Ort: wo? → where"},
+ {t:"mc",q:"___ is in the stocking? – A present!",opts:["What","Where","Who","How old"],a:0,h:"Frage nach einer Sache: was? → what"},
+ {t:"mc",q:"___ old are you? – I'm ten.",opts:["How","What","Who","Where"],a:0,h:"Wie alt? → How old?"},
+ {t:"mc",q:"___ is the man with the red coat? – It's Father Christmas.",opts:["Who","What","Where","How"],a:0,h:"Frage nach einer Person: wer? → who"},
+ {t:"in",q:"___ are you from? – I'm from Manchester.",a:["where"],h:"Woher? → Where … from?"},
+ {t:"mc",q:"Where's = ?",opts:["Where is","Where has","Where was","Where are"],a:0,h:"'s = is"},
+ {t:"mc",q:"Who? heißt auf Deutsch …",opts:["Wer?","Wo?","Was?","Wie?"],a:0,h:"Achtung: who klingt wie „wo“, heißt aber „wer“."},
+ {t:"in",q:"___ is your favourite colour? – Red!",a:["what"],h:"Was? → what"},
+ {t:"mc",q:"I'm Tom. ___ stocking is red.",opts:["My","I","Me","Your"],a:0,h:"ich → my (mein)"},
+ {t:"mc",q:"This is Ben. ___ stocking is blue.",opts:["His","Her","Its","Their"],a:0,h:"Ben = er → his"},
+ {t:"mc",q:"This is Emma. ___ stocking is green.",opts:["Her","His","She","Its"],a:0,h:"Emma = sie → her"},
+ {t:"mc",q:"We're in the living room. ___ tree is big.",opts:["Our","We","Your","Their"],a:0,h:"wir → our (unser)"},
+ {t:"mc",q:"The cat is in ___ basket.",opts:["its","it's","his","her"],a:0,h:"its = sein/ihr (Sache, Tier); it's = it is"},
+ {t:"mc",q:"___ a nice fireplace!",opts:["It's","Its","It","Is"],a:0,h:"it's = it is"},
+ {t:"in",q:"Ben and Lily are in bed. ___ stockings are at the fireplace.",a:["their"],h:"sie (Plural) → their"},
+ {t:"mc",q:"Children, where are ___ stockings?",opts:["your","you","you're","our"],a:0,h:"ihr (Anrede) → your"},
+ {t:"mc",q:"___ stocking is full! (dein)",opts:["Your","You're","You","Yours"],a:0,h:"your = dein; you're = you are"},
+ {t:"in",q:"Father Christmas has got a sleigh. ___ sleigh is red.",a:["his"],h:"Father Christmas = er → his"},
+ {t:"order",q:"Bilde die Frage.",de:"Wo ist die Karotte für das Rentier?",w:["Where","is","the","carrot","for","the","reindeer?"]},
+ {t:"order",q:"Bilde den Satz.",de:"Unsere Strümpfe sind am Kamin.",w:["Our","stockings","are","at","the","fireplace."]},
+ {t:"order",q:"Bilde die Frage.",de:"Wer ist auf dem Dach?",w:["Who","is","on","the","roof?"]},
+ {t:"in",satz:1,q:"Übersetze ins Englische: „Wo ist dein Strumpf?“",a:["Where is your stocking?","Where's your stocking?"],h:"Wo = Where, dein = your"},
+ {t:"in",satz:1,q:"Übersetze ins Englische: „Was ist in deinem Strumpf?“",a:["What is in your stocking?","What's in your stocking?"],h:"Was = What, in deinem = in your"},
+ {t:"in",satz:1,q:"Übersetze ins Englische: „Ihre Geschenke sind am Kamin.“ (ihre = von Lily)",a:["Her presents are at the fireplace.","Her presents are next to the fireplace."],h:"Lily → her"}
+ ],
+ humbug:[{t:"in",q:"Ben and Lily have got a cat. ___ cat is black, and ___ basket is red. (zwei Wörter)",a:["their its"],h:"die Katze von Ben und Lily → their; der Korb der Katze → its"},{t:"in",q:"___ is Father Christmas? – On the roof! ___ is in his bag? – Presents! (zwei Wörter)",a:["where what"],h:"Ort → where, Sache → what"}],
+ clip:{szene:"eve",videos:[{url:"https://www.youtube.com/watch?v=f4NCxqv-XGU",titel:"What are Mince Pies?",info:"British Christmas treats"}],datum:"24th December",titel:"Christmas Eve in Britain",saetze:[
+  ["It's the 24th of December. It's Christmas Eve.","Es ist der 24. Dezember: Heiligabend. In Großbritannien gibt es heute noch keine Geschenke."],
+  ["The children have got stockings. The stockings are at the fireplace.","Die Kinder hängen große Strümpfe (stockings) an den Kamin."],
+  ["There's a mince pie for Father Christmas and there's a carrot for his reindeer.","Für Father Christmas gibt es einen Mince Pie (ein Früchtetörtchen), für sein Rentier Rudolph eine Karotte."],
+  ["Where is Father Christmas now? He's in the chimney! In the morning, the stockings are full.","In der Nacht kommt er durch den Schornstein. Am Morgen des 25. sind die Strümpfe voller Geschenke."]]}},
+
+{name:"Malta",kurz:"Malta",ico:"⛵",thema:"Wiederholung · G5–G6: Fragewörter, my/your/his/her …",
+ vokabeln:[["boating","Bootfahren"],["cycling","Radfahren"],["swimming","Schwimmen"],["horse-riding","Reiten"],["skiing","Skifahren"],["inline skating","Inlineskaten"],["to make music","Musik machen"],["to make models","Modelle bauen"],["to go swimming","schwimmen gehen"],["Try skating!","Probier mal Inlineskaten!"],["You're into sports.","Du magst doch Sport."],["I'm sorry!","Tut mir leid!"],["Where are you from?","Woher kommst du?"],["Are you on holiday?","Bist du im Urlaub?"],["How old are you?","Wie alt bist du?"],["What's your name?","Wie heißt du?"],["I'm here with my parents.","Ich bin mit meinen Eltern hier."],["Let's go!","Los geht's!"],["It's fun.","Es macht Spaß."],["That was close!","Das war knapp!"],["You too?","Du auch?"],["I love dogs.","Ich liebe Hunde."]],
+ aufgaben:[
+ {t:"mc",q:"___ is Malta? – It's near Italy.",opts:["Where","Who","What","How old"],a:0,h:"Frage nach dem Ort"},
+ {t:"mc",q:"___ is the boy in the church? – It's Luca.",opts:["Who","What","Where","How"],a:0,h:"Person → who"},
+ {t:"mc",q:"___ old is Luca? – He's ten.",opts:["How","What","Who","Where"],a:0,h:"Wie alt? → How old?"},
+ {t:"in",q:"___ is in the crib? – A baby, Mary and Joseph.",a:["who"],h:"Personen → who"},
+ {t:"mc",q:"___ colour is the boat? – It's yellow, red and blue.",opts:["What","Who","Where","How"],a:0,h:"Welche Farbe? → What colour?"},
+ {t:"in",q:"___ are you from? – I'm from Malta.",a:["where"],h:"Woher? → Where … from?"},
+ {t:"in",q:"Luca is ten. ___ speech is at midnight.",a:["his"],h:"Luca = er → his"},
+ {t:"mc",q:"Look at the boats! ___ colours are great.",opts:["Their","They","There","They're"],a:0,h:"die Boote → ihre → their"},
+ {t:"mc",q:"The boat has got an eye. ___ eye is blue.",opts:["Its","It's","His","Her"],a:0,h:"Sache → its (ohne Apostroph!)"},
+ {t:"mc",q:"We're from Malta. ___ crib is very big.",opts:["Our","We","Their","Your"],a:0,h:"wir → our"},
+ {t:"mc",q:"Children, is this ___ crib?",opts:["your","you","you're","yours"],a:0,h:"ihr → your"},
+ {t:"mc",q:"Maria has got a cat. ___ cat is black.",opts:["Her","His","She","Its"],a:0,h:"Maria = sie → her"},
+ {t:"in",q:"I'm Maria. ___ family is from Malta.",a:["my"],h:"ich → my"},
+ {t:"mc",q:"___ a nice island!",opts:["It's","Its","It","Is"],a:0,h:"it's = it is"},
+ {t:"mc",q:"Where's the crib? – ___ in the living room.",opts:["It's","Its","It","Is"],a:0,h:"it is → it's"},
+ {t:"order",q:"Bilde den Satz.",de:"Unsere Krippe ist im Wohnzimmer.",w:["Our","crib","is","in","the","living","room."]},
+ {t:"order",q:"Bilde die Frage.",de:"Was ist deine Lieblingsfarbe?",w:["What","is","your","favourite","colour?"]},
+ {t:"order",q:"Bilde die Frage.",de:"Wer ist der Junge mit dem roten Pullover?",w:["Who","is","the","boy","with","the","red","jumper?"]},
+ {t:"in",satz:1,q:"Übersetze ins Englische: „Wo ist unsere Krippe?“",a:["Where is our crib?","Where's our crib?"],h:"unsere = our"},
+ {t:"in",satz:1,q:"Ask with „Who“: The boy with the red jumper is Ben.",a:["Who is the boy with the red jumper?","Who's the boy with the red jumper?","Who is Ben?"],h:"Who is the boy …?"},
+ {t:"in",satz:1,q:"Übersetze ins Englische: „Was ist seine Lieblingsfarbe?“",a:["What is his favourite colour?","What's his favourite colour?","What is his favorite color?","What's his favorite color?"],h:"seine = his"}
+ ],
+ humbug:[{t:"in",q:"I'm Luca. This is my sister. ___ name is Maria. ___ family is from Malta. (unsere) (zwei Wörter)",a:["her our"],h:"Maria → her, wir → our"},{t:"in",q:"___ old are you? – I'm ten. ___ are you from? – Malta. (zwei Wörter)",a:["how where"],h:"How old …? und Where … from?"}],
+ clip:{szene:"malta",videos:[{url:"https://www.youtube.com/watch?v=qLL06o2eBqo",titel:"Maltese Christmas Traditions",info:"Krippen und Bräuche auf Malta"}],datum:"Den ganzen Dezember",titel:"Christmas in Malta",saetze:[
+  ["This is Malta, a small island near Italy. English is a language of Malta.","Malta ist eine kleine Insel südlich von Sizilien. Englisch ist dort Amtssprache, neben Maltesisch."],
+  ["In December, there are cribs everywhere – in churches, in houses and in the streets.","Überall stehen Krippen (presepji), oft mit ganzen nachgebauten Dörfern."],
+  ["Look at the little white plants. They're for the crib.","Wochen vorher säen Familien Weizen im Dunkeln aus. Die weißen Sprossen (gulbiena) schmücken die Krippe."],
+  ["At midnight, a boy or a girl is the star in church: a child talks about Christmas!","In der Mitternachtsmesse hält ein Kind die Weihnachtspredigt (Il-Priedka tat-Tifel)."]]}},
+
+{name:"The cracker",kurz:"Cracker",ico:"🎉",thema:"Unit 1 · G7 there is/are, G8 a/an, G9 the",
+ vokabeln:[["sister","Schwester"],["brother","Bruder"],["father","Vater"],["mother","Mutter"],["cousin","Cousin/e"],["uncle","Onkel"],["aunt","Tante"],["grandad","Opa"],["grandma","Oma"],["only child","Einzelkind"],["always","immer"],["easy","einfach, leicht"],["nice","nett"],["quiet","ruhig, leise"],["tall","groß (Person)"],["friendly","freundlich"],["clever","schlau"],["noisy","laut"],["wrong","falsch"],["very","sehr"],["problem","Problem"],["car","Auto"],["again","wieder"],["idea","Idee"],["busy","beschäftigt"],["best","beste/r/s"],["bag","Tasche"],["maybe","vielleicht"],["outside","draußen"],["awful","schrecklich"],["sentence","Satz"],["right","richtig"],["guinea pig","Meerschweinchen"]],
+ aufgaben:[
+ {t:"mc",q:"In the cracker there ___ a paper hat.",opts:["is","are","be","am"],a:0,h:"ein Ding → there is"},
+ {t:"mc",q:"There ___ two crackers on the table.",opts:["are","is","be","am"],a:0,h:"mehrere Dinge → there are"},
+ {t:"in",q:"___ there a toy in the cracker? – Yes, there is.",a:["is"],h:"Frage: Is there …?"},
+ {t:"mc",q:"Are there jokes in the crackers? – Yes, ___.",opts:["there are","there is","they are","it is"],a:0,h:"Kurzantwort: Yes, there are."},
+ {t:"mc",q:"Is there a cat under the table? – No, ___.",opts:["there isn't","there aren't","it isn't","there not"],a:0,h:"No, there isn't."},
+ {t:"in",q:"There ___ six people at the table. (be)",a:["are"],h:"Plural → there are"},
+ {t:"in",q:"There ___ a big problem: the cracker is wrong! (be)",a:["is"],h:"Singular → there is"},
+ {t:"mc",q:"There's = ?",opts:["There is","There are","There has","Their is"],a:0,h:"'s = is"},
+ {t:"mc",q:"___ apple",opts:["an","a"],a:0,h:"Vor Vokal-Laut: an"},
+ {t:"mc",q:"___ cracker",opts:["a","an"],a:0,h:"Vor Konsonant-Laut: a"},
+ {t:"mc",q:"___ uniform",opts:["a","an"],a:0,h:"Es zählt die Aussprache: [ju:]nifɔ:m beginnt mit Konsonant-Laut."},
+ {t:"mc",q:"___ idea",opts:["an","a"],a:0,h:"idea beginnt mit dem Vokal-Laut [aɪ]."},
+ {t:"mc",q:"___ uncle",opts:["an","a"],a:0,h:"uncle beginnt mit Vokal-Laut [ʌ]."},
+ {t:"in",q:"In my cracker there's ___ orange hat. (a/an)",a:["an"],h:"orange beginnt mit Vokal-Laut."},
+ {t:"in",q:"In my cracker there's ___ silly joke. (a/an)",a:["a"],h:"silly beginnt mit Konsonant-Laut."},
+ {t:"mc",q:"Wie spricht man „the“ in „the apple“ aus?",opts:["[ði]","[ðə]"],a:0,h:"Vor Vokal-Laut: [ði]"},
+ {t:"mc",q:"Wie spricht man „the“ in „the cracker“ aus?",opts:["[ðə]","[ði]"],a:0,h:"Vor Konsonant-Laut: [ðə]"},
+ {t:"mc",q:"Look! There's ___ toy. ___ toy is a little car.",opts:["a … The","the … A","an … The","a … A"],a:0,h:"Neues: a. Schon Bekanntes: the."},
+ {t:"order",q:"Bilde den Satz.",de:"Im Cracker gibt es einen Witz und ein Spielzeug.",w:["In","the","cracker","there","is","a","joke","and","a","toy."],alt:["There is a joke and a toy in the cracker.","There is a toy and a joke in the cracker.","In the cracker there is a toy and a joke."]},
+ {t:"order",q:"Bilde die Frage.",de:"Gibt es eine Papierkrone für mich?",w:["Is","there","a","paper","hat","for","me?"]},
+ {t:"order",q:"Bilde den Satz.",de:"Auf dem Tisch sind zwölf Cracker.",w:["There","are","twelve","crackers","on","the","table."],alt:["On the table there are twelve crackers."]},
+ {t:"in",satz:1,q:"Übersetze ins Englische: „Im Cracker ist ein Witz.“",a:["There is a joke in the cracker.","There's a joke in the cracker.","In the cracker there is a joke.","In the cracker there's a joke.","In the cracker is a joke."],h:"There is a … in the …"},
+ {t:"in",satz:1,q:"Make a question: There are crackers on the table.",a:["Are there crackers on the table?","Are there any crackers on the table?"],h:"Are there …?"},
+ {t:"in",satz:1,q:"Make it negative: There is a toy in my cracker.",a:["There isn't a toy in my cracker.","There is not a toy in my cracker.","There's not a toy in my cracker.","There is no toy in my cracker.","There's no toy in my cracker."],h:"There isn't a …"}
+ ],
+ humbug:[{t:"in",q:"In my cracker there ___ two jokes and ___ orange hat. (zwei Wörter)",a:["are an"],h:"Plural → are; orange → an"},{t:"in",q:"Are there crackers on the table? – Yes, ___ ___.",a:["there are"],h:"Yes, there are."}],
+ clip:{szene:"cracker",videos:[{url:"https://www.youtube.com/watch?v=GWF21k5z3ww",titel:"The Story of the Christmas Cracker – Tom Smith 1847",info:"Wie der Cracker erfunden wurde"}],datum:"25th December",titel:"Christmas crackers",saetze:[
+  ["This is a Christmas cracker. It's from Britain.","Das ist ein Christmas Cracker. Erfunden hat ihn ein Londoner Konditor namens Tom Smith um 1847."],
+  ["Two people pull the cracker … BANG!","Zwei Leute ziehen an den Enden, dann knallt es."],
+  ["In the cracker there's a paper hat, a joke and a little toy.","Im Cracker sind eine Papierkrone, ein Witz und ein kleines Spielzeug."],
+  ["The jokes are always silly. But it's fun – and everyone has got a paper hat!","Die Witze sind immer albern, das gehört dazu. Die Krone trägt man beim ganzen Essen."]]}},
+
+{name:"India",kurz:"India",ico:"🪔",thema:"Wiederholung · G7–G9: there is/are, a/an, the",
+ vokabeln:[["hall","Flur"],["cellar","Keller"],["terrace","Terrasse"],["balcony","Balkon"],["shed","Schuppen"],["fantasy","Fantasie-"],["to draw","zeichnen"],["step","Stufe, Schritt"],["to explore","erkunden"],["visit","Besuch"],["after","nach (zeitlich)"],["Don't worry!","Keine Sorge!"],["ending","Ende, Schluss"],["to talk about","sprechen über"],["to remember","sich erinnern"],["or","oder"],["more","mehr"],["answer","Antwort"],["address","Adresse"],["Who … for?","Für wen …?"],["Tell me about …","Erzähl mir von …"],["family tree","Stammbaum"],["language","Sprache"],["only","nur, erst"]],
+ aufgaben:[
+ {t:"mc",q:"There ___ lots of lamps on the roof.",opts:["are","is","be","am"],a:0,h:"viele → there are"},
+ {t:"mc",q:"There ___ a big star in the window.",opts:["is","are","be","am"],a:0,h:"ein Stern → there is"},
+ {t:"in",q:"___ there a tree in the garden? – Yes, there is. It's a banana tree!",a:["is"],h:"Is there …?"},
+ {t:"mc",q:"Are there candles on the cake? – No, ___.",opts:["there aren't","there isn't","they aren't","it isn't"],a:0,h:"No, there aren't."},
+ {t:"in",q:"There ___ two mango trees in the garden. (be)",a:["are"],h:"Plural → there are"},
+ {t:"mc",q:"Is there a fir tree in the garden? – No, ___. There's a banana tree.",opts:["there isn't","there aren't","it is","there is"],a:0,h:"No, there isn't."},
+ {t:"mc",q:"In Goa, there ___ lots of old churches.",opts:["are","is","be","am"],a:0,h:"Plural → there are"},
+ {t:"mc",q:"___ Indian family",opts:["an","a"],a:0,h:"Indian beginnt mit Vokal-Laut."},
+ {t:"mc",q:"___ star",opts:["a","an"],a:0,h:"star beginnt mit Konsonant-Laut."},
+ {t:"mc",q:"___ orange lamp",opts:["an","a"],a:0,h:"orange beginnt mit Vokal-Laut."},
+ {t:"mc",q:"___ big cake",opts:["a","an"],a:0,h:"big beginnt mit Konsonant-Laut."},
+ {t:"in",q:"There's ___ elephant in the street! (a/an)",a:["an"],h:"elephant beginnt mit Vokal-Laut."},
+ {t:"in",q:"Look, ___ new star in our window! (a/an)",a:["a"],h:"new beginnt mit Konsonant-Laut."},
+ {t:"mc",q:"Wie spricht man „the“ in „the Indian family“ aus?",opts:["[ði]","[ðə]"],a:0,h:"Vor Vokal-Laut: [ði]"},
+ {t:"mc",q:"Wie spricht man „the“ in „the star“ aus?",opts:["[ðə]","[ði]"],a:0,h:"Vor Konsonant-Laut: [ðə]"},
+ {t:"mc",q:"Look! There's ___ star. ___ star is red.",opts:["a … The","the … A","an … The","a … A"],a:0,h:"Neues: a. Schon Bekanntes: the."},
+ {t:"order",q:"Bilde den Satz.",de:"In jedem Fenster ist ein Stern.",w:["There","is","a","star","in","every","window."],alt:["In every window there is a star."]},
+ {t:"order",q:"Bilde die Frage.",de:"Sind Lampen auf dem Dach?",w:["Are","there","lamps","on","the","roof?"]},
+ {t:"order",q:"Bilde den Satz.",de:"In unserem Garten steht ein Bananenbaum.",w:["There's","a","banana","tree","in","our","garden."],alt:["In our garden there's a banana tree."]},
+ {t:"in",satz:1,q:"Übersetze ins Englische: „Auf dem Dach sind Lampen.“",a:["There are lamps on the roof.","On the roof there are lamps.","There are lamps on the roof of the house."],h:"Mehrere Lampen → There are …"},
+ {t:"in",satz:1,q:"Answer with a short answer: Is there a star in every window? (Ja)",a:["Yes, there is."],h:"Yes, there is."},
+ {t:"in",satz:1,q:"Make a question: There is a banana tree in your garden.",a:["Is there a banana tree in your garden?"],h:"Is there …?"}
+ ],
+ humbug:[{t:"in",q:"There ___ ___ elephant in our garden! (be + a/an, zwei Wörter)",a:["is an"],h:"ein Elefant → there is + an"},{t:"in",q:"Is there a star in the window? – No, ___ ___.",a:["there isn't"],h:"No, there isn't."}],
+ clip:{szene:"india",videos:[{url:"https://www.youtube.com/watch?v=NiXF4Ii6r3g",titel:"7 different ways Christmas is celebrated across India",info:"Weihnachten in Indien"}],datum:"24th and 25th December",titel:"Christmas in India",saetze:[
+  ["This is India. Lots of people here speak English.","In Indien sprechen viele Menschen Englisch. Weihnachten heißt auf Hindi „Bada Din“, der große Tag."],
+  ["At Christmas, there are big paper stars at the houses. They're red, yellow and green.","Vor allem in Kerala hängt man große, bunte Papiersterne vor die Häuser."],
+  ["There are little oil lamps on the roofs and walls.","Auf Dächern und Mauern brennen kleine Öllampen, wie beim Lichterfest Diwali."],
+  ["And the Christmas tree? Sometimes it's a banana tree or a mango tree!","Statt Tannen schmückt man oft Bananen- oder Mangobäume."]]}},
+
+{name:"Christmas dinner",kurz:"Dinner",ico:"🍗",thema:"Unit 2 · G10 have got, G11 Verneinung, G12 Fragen und Kurzantworten",
+ vokabeln:[["rule","Regel"],["lunch","Mittagessen"],["money","Geld"],["to buy","kaufen"],["sweets","Süßigkeiten"],["shop","Laden, Geschäft"],["pen","Füller"],["pencil","Bleistift"],["pencil-case","Mäppchen"],["exercise book","Übungsheft"],["ruler","Lineal"],["rubber","Radiergummi"],["classroom","Klassenzimmer"],["question","Frage"],["today","heute"],["schoolbag","Schultasche"],["Good morning.","Guten Morgen."],["everyone","jeder, alle"],["to sing","singen"],["to dance","tanzen"],["something","etwas"],["teacher","Lehrer/in"],["food","Essen"],["carrot","Karotte"],["pudding","Nachtisch"],["pocket money","Taschengeld"],["lesson","Unterrichtsstunde"],["building","Gebäude"],["grandparents","Großeltern"],["to send","schicken"],["Here you are.","Bitte schön."],["to have got","haben, besitzen"]],
+ aufgaben:[
+ {t:"mc",q:"I ___ a paper hat.",opts:["have got","has got","am got","got have"],a:0,h:"I → have got"},
+ {t:"mc",q:"Grandma ___ a big turkey.",opts:["has got","have got","is got","haves got"],a:0,h:"he/she/it → has got"},
+ {t:"in",q:"We ___ a Christmas pudding. (have got)",a:["have got"],h:"we → have got"},
+ {t:"in",q:"My sister ___ a red hat. (have got)",a:["has got"],h:"my sister = she → has got"},
+ {t:"mc",q:"Short form: she has got",opts:["she's got","she've got","she has","she got's"],a:0,h:"has got → 's got"},
+ {t:"mc",q:"Short form: they have got",opts:["they've got","they's got","they're got","their got"],a:0,h:"have got → 've got"},
+ {t:"mc",q:"I ___ a cracker. (verneint)",opts:["haven't got","hasn't got","not have got","don't got"],a:0,h:"I → haven't got"},
+ {t:"in",q:"Tom ___ a paper hat. (have got, verneint)",a:["hasn't got"],h:"he → hasn't got"},
+ {t:"mc",q:"Welcher Satz ist FALSCH?",opts:["We'ven't got a dog.","We haven't got a dog.","She hasn't got a dog.","I haven't got a dog."],a:0,h:"Bei der Verneinung: haven't got, nie 've … n't."},
+ {t:"mc",q:"___ you got a cracker? – Yes, I have.",opts:["Have","Has","Are","Do"],a:0,h:"you → Have you got …?"},
+ {t:"mc",q:"Has Grandad got a paper hat? – Yes, ___.",opts:["he has","he has got","he's","he have"],a:0,h:"Kurzantwort ohne got: Yes, he has."},
+ {t:"mc",q:"Have they got crackers? – No, ___.",opts:["they haven't","they hasn't","they aren't","they don't"],a:0,h:"No, they haven't."},
+ {t:"in",q:"___ she got a pudding? – Yes, she has.",a:["has"],h:"she → Has she got …?"},
+ {t:"in",q:"Have you got carrots? – No, I ___.",a:["haven't"],h:"No, I haven't."},
+ {t:"mc",q:"Has the pudding got a coin in it? – Yes, ___.",opts:["it has","it is","he has","it have"],a:0,h:"the pudding = it → Yes, it has."},
+ {t:"in",q:"We ___ a big table. It's only small. (have got, verneint)",a:["haven't got"],h:"we → haven't got"},
+ {t:"order",q:"Bilde die Frage.",de:"Hast du ein Geschenk für mich?",w:["Have","you","got","a","present","for","me?"]},
+ {t:"order",q:"Bilde den Satz.",de:"Oma hat einen großen Truthahn.",w:["Grandma","has","got","a","big","turkey."]},
+ {t:"order",q:"Bilde den Satz.",de:"Wir haben keine Karotten.",w:["We","haven't","got","carrots."]},
+ {t:"in",satz:1,q:"Make it negative: Grandma has got a turkey.",a:["Grandma hasn't got a turkey.","Grandma has not got a turkey.","She hasn't got a turkey.","She has not got a turkey.","Grandma's not got a turkey.","She's not got a turkey."],h:"has got → hasn't got"},
+ {t:"in",satz:1,q:"Make a question: You have got a cracker.",a:["Have you got a cracker?"],h:"Have you got …?"},
+ {t:"in",satz:1,q:"Answer with a short answer: Have you got a paper hat? (Nein)",a:["No, I haven't.","No, I have not."],h:"No, I haven't."}
+ ],
+ humbug:[{t:"in",q:"My brother ___ ___ a paper hat. (have got, verneint)",a:["hasn't got"],h:"he → hasn't got"},{t:"in",q:"___ they ___ a big turkey? – Yes, they have. (zwei Wörter)",a:["have got"],h:"Have they got …?"}],
+ clip:{szene:"dinner",videos:[{url:"https://www.youtube.com/watch?v=SVFkWy_YY6o",titel:"How to flame a Christmas pudding",info:"Der brennende Pudding"}],datum:"25th December",titel:"Christmas Day",saetze:[
+  ["The 25th of December is Christmas Day. In the morning, there are presents!","Am 25. Dezember ist Christmas Day. Morgens werden die Geschenke ausgepackt."],
+  ["For Christmas dinner there's a big turkey with potatoes and carrots.","Mittags oder nachmittags gibt es das große Weihnachtsessen, meistens Truthahn."],
+  ["For pudding, there's Christmas pudding. Look – it's on fire!","Zum Nachtisch kommt der Christmas Pudding. Er wird mit Brandy übergossen und angezündet. Manchmal ist eine Münze darin versteckt."],
+  ["At 3 o'clock, the King is on TV with a Christmas message.","Um 15 Uhr hält der König im Fernsehen seine Weihnachtsansprache. Viele Familien schauen zu."]]}},
+
+{name:"Sydney",kurz:"Sydney",ico:"🏄",thema:"Unit 2 · G13 who, what, whose + alles gemischt",
+ vokabeln:[["to stare","anstarren"],["rude","unhöflich"],["funny","lustig, witzig"],["to sit","sitzen"],["lunch break","Mittagspause"],["to forget","vergessen"],["to do","machen, tun"],["alone","allein"],["to bring","mitbringen"],["to be late","zu spät sein"],["to wear","tragen (Kleidung)"],["to run","rennen"],["homework","Hausaufgabe(n)"],["to look at","anschauen"],["when","wenn, wann"],["already","schon, bereits"],["chips","Pommes frites"],["end","Ende"],["over there","dort drüben"],["to find","finden"],["lots of","viele, jede Menge"],["group","Gruppe"],["to use","benutzen"],["talent show","Talentwettbewerb"],["whose","wessen"],["board","Tafel"],["line","Linie, Zeile"],["office","Büro"],["restaurant","Restaurant"],["Wait and see!","Warte ab!"]],
+ aufgaben:[
+ {t:"mc",q:"___ is on the surfboard? – Father Christmas!",opts:["Who","What","Whose","Where"],a:0,h:"Person → who"},
+ {t:"mc",q:"___ surfboard is red? – My surfboard is red.",opts:["Whose","Who","What","Who's"],a:0,h:"Wem gehört es? → whose"},
+ {t:"mc",q:"___ has got a barbecue? – Mr Brown.",opts:["Who","What","Whose","How"],a:0,h:"Person → who"},
+ {t:"mc",q:"___ is in the box? – A present.",opts:["What","Who","Whose","Where"],a:0,h:"Sache → what"},
+ {t:"in",q:"___ ball is green? – It's my ball.",a:["whose"],h:"Wessen? → whose"},
+ {t:"mc",q:"Who's = ?",opts:["Who is","Whose","Who has got","Who are"],a:0,h:"Who's und whose klingen gleich, sind aber nicht dasselbe!"},
+ {t:"mc",q:"___ is your best friend? – Lily.",opts:["Who","What","Whose","Where"],a:0,h:"Person → who"},
+ {t:"mc",q:"___ have you got in your bag? – Chips!",opts:["What","Who","Whose","How old"],a:0,h:"Sache → what"},
+ {t:"in",q:"___ is at the beach? – Lots of people!",a:["who"],h:"Personen → who"},
+ {t:"in",q:"It's hot. The children ___ at the beach. (be)",a:["are"],h:"the children = they → are"},
+ {t:"in",q:"There ___ lots of people at the beach. (be)",a:["are"],h:"Plural → there are"},
+ {t:"in",q:"Have you got a hat? – No, I ___.",a:["haven't"],h:"No, I haven't."},
+ {t:"mc",q:"Sydney is ___ big city in Australia.",opts:["a","an"],a:0,h:"big beginnt mit Konsonant-Laut."},
+ {t:"mc",q:"Christmas in Australia ___ in winter. It's in summer!",opts:["isn't","aren't","not","haven't"],a:0,h:"Christmas = it → isn't"},
+ {t:"mc",q:"The prawns are on the barbecue. ___ are very good!",opts:["They","It","We","Their"],a:0,h:"the prawns = they"},
+ {t:"mc",q:"Father Christmas has got a surfboard. ___ surfboard is yellow.",opts:["His","Her","Its","He's"],a:0,h:"er → his"},
+ {t:"order",q:"Bilde die Frage.",de:"Wer hat ein Surfbrett?",w:["Who","has","got","a","surfboard?"]},
+ {t:"order",q:"Bilde die Frage.",de:"Wessen Geschenke liegen unter dem Baum?",w:["Whose","presents","are","under","the","tree?"]},
+ {t:"order",q:"Bilde die Frage.",de:"Was ist auf dem Grill?",w:["What","is","on","the","barbecue?"]},
+ {t:"in",satz:1,q:"Ask with „Who“: Ben has got a surfboard.",a:["Who has got a surfboard?","Who's got a surfboard?","Who has a surfboard?"],h:"Who has got …?"},
+ {t:"in",satz:1,q:"Ask with „What“: Lily has got a sun hat.",a:["What has Lily got?","What has she got?","What's Lily got?","What's she got?"],h:"What has Lily got?"},
+ {t:"in",satz:1,q:"Übersetze ins Englische: „Wessen Geschenke sind am Strand?“",a:["Whose presents are on the beach?","Whose presents are at the beach?"],h:"Wessen = Whose"}
+ ],
+ humbug:[{t:"in",q:"___ is on the surfboard? – Santa! ___ surfboard is yellow? – My surfboard! (zwei Wörter)",a:["who whose"],h:"Person → who, Besitz → whose"},{t:"in",q:"___ is in your bag? – Chips! ___ is your best friend? – Tom! (zwei Wörter)",a:["what who"],h:"Sache → what, Person → who"}],
+ clip:{szene:"aus",videos:[{url:"https://www.youtube.com/watch?v=-Ug_F342oY8",titel:"How We Celebrate Christmas in Australia",info:"Weihnachten im Sommer"}],datum:"25th December",titel:"Christmas in Australia",saetze:[
+  ["In Australia, Christmas is in summer!","In Australien ist Weihnachten mitten im Sommer, oft über 30 Grad."],
+  ["It's hot. Lots of families are at the beach.","Viele Familien verbringen den Tag am Strand, zum Beispiel am Bondi Beach in Sydney."],
+  ["There's a barbecue with prawns and salad.","Statt Truthahn gibt es oft Grillen mit Garnelen (prawns) und Salat."],
+  ["And Father Christmas? He's got a surfboard!","Und der Weihnachtsmann? Auf vielen australischen Bildern surft er!"]]}},
+
+{name:"New Zealand",kurz:"New Zealand",ico:"🥝",thema:"Finale · alles gemischt (G1–G13)",
+ vokabeln:[["planner","Handbuch, Kalender"],["cafeteria","Cafeteria"],["machine","Automat, Maschine"],["to pay","bezahlen"],["tutor","Klassenlehrer/in"],["classmate","Klassenkamerad/in"],["recording studio","Tonstudio"],["tutor group","Klasse"],["student","Schüler/in"],["project","Projekt"],["well","tja, nun"],["Maths","Mathematik"],["Geography","Erdkunde"],["History","Geschichte"],["Science","Naturwissenschaften"],["French","Französisch"],["Music","Musik"],["PE","Sport"],["RE","Religion"],["Be polite.","Sei höflich."],["German students are lucky.","Deutsche Schüler haben Glück."],["to call","nennen"],["him","ihn, ihm"],["no","kein/e"],["to collect","sammeln"],["to help","helfen"]],
+ aufgaben:[
+ {t:"mc",q:"It's December. It ___ cold in New Zealand. It's hot!",opts:["isn't","aren't","not","haven't"],a:0,h:"it → isn't"},
+ {t:"in",q:"The tree ___ got red flowers. (have got)",a:["has"],h:"the tree = it → has got"},
+ {t:"mc",q:"___ has got a surfboard? – Father Christmas!",opts:["Who","What","Whose","Where"],a:0,h:"Person → who"},
+ {t:"mc",q:"Have you got a pavlova? – Yes, ___.",opts:["I have","I've","I has","I am"],a:0,h:"Yes, I have."},
+ {t:"in",q:"one strawberry – lots of ___",a:["strawberries"],h:"-y nach Konsonant → -ies"},
+ {t:"mc",q:"There ___ strawberries on the pavlova.",opts:["are","is","be","has"],a:0,h:"Plural → there are"},
+ {t:"mc",q:"___ pavlova is this? – It's my pavlova.",opts:["Whose","Who","Who's","What"],a:0,h:"Wem gehört es? → whose"},
+ {t:"mc",q:"We ___ a barbecue at the beach.",opts:["have got","has got","are got","got"],a:0,h:"we → have got"},
+ {t:"in",q:"Are the children at the beach? – Yes, they ___.",a:["are"],h:"Yes, they are."},
+ {t:"mc",q:"___ Christmas tree with red flowers",opts:["a","an"],a:0,h:"Christmas beginnt mit Konsonant-Laut."},
+ {t:"mc",q:"Where ___ the presents? – Under the tree.",opts:["are","is","am","be"],a:0,h:"the presents = they → are"},
+ {t:"mc",q:"Kiwis are birds from New Zealand. ___ are brown.",opts:["They","It","We","Their"],a:0,h:"kiwis = sie (Plural) → they"},
+ {t:"mc",q:"My sister ___ a sun hat. (verneint)",opts:["hasn't got","haven't got","isn't got","not has got"],a:0,h:"she → hasn't got"},
+ {t:"in",q:"___ is your favourite Christmas food? – Pavlova!",a:["what"],h:"Sache → what"},
+ {t:"mc",q:"Has Grandad got a sun hat? – No, ___.",opts:["he hasn't","he haven't","he isn't","he hasn't got"],a:0,h:"Kurzantwort ohne got"},
+ {t:"mc",q:"The kiwi is a bird. ___ name is from the Māori language.",opts:["Its","It's","His","Their"],a:0,h:"Sache/Tier → its"},
+ {t:"order",q:"Bilde den Satz.",de:"Auf dem Baum sind rote Blüten.",w:["There","are","red","flowers","on","the","tree."],alt:["On the tree there are red flowers."]},
+ {t:"order",q:"Bilde die Frage.",de:"Hast du einen Sonnenhut?",w:["Have","you","got","a","sun","hat?"]},
+ {t:"order",q:"Bilde die Frage.",de:"Wer ist am Strand?",w:["Who","is","on","the","beach?"]},
+ {t:"in",satz:1,q:"Make a question: Your parents are at the beach.",a:["Are your parents at the beach?","Are your parents on the beach?"],h:"Are your parents …?"},
+ {t:"in",satz:1,q:"Make it negative: I have got a Christmas jumper.",a:["I haven't got a Christmas jumper.","I have not got a Christmas jumper.","I've not got a Christmas jumper."],h:"have got → haven't got"},
+ {t:"in",satz:1,q:"Übersetze ins Englische: „Wo sind deine Freunde?“",a:["Where are your friends?","Where're your friends?"],h:"Wo = Where, Mehrzahl → are"}
+ ],
+ humbug:[{t:"in",q:"The kiwi ___ ___ a long beak. (have got; beak = Schnabel)",a:["has got"],h:"the kiwi = it → has got"},{t:"in",q:"There ___ strawberries on the pavlova, and there ___ a big tree on the beach. (zwei Wörter)",a:["are is"],h:"Plural → are, Singular → is"}],
+ clip:{szene:"nz",videos:[{url:"https://www.youtube.com/watch?v=Bodwc_xRNPE",titel:"Christmas in New Zealand",info:"Pōhutukawa, Strand und Pavlova"}],datum:"25th December",titel:"Christmas in New Zealand",saetze:[
+  ["New Zealand is near Australia. Christmas is in summer here, too!","Neuseeland liegt in der Nähe von Australien. Auch hier ist Weihnachten im Sommer."],
+  ["This is a pōhutukawa tree. It's got red flowers in December. It's the „New Zealand Christmas tree“.","Der Pōhutukawa blüht genau im Dezember knallrot und heißt deshalb „neuseeländischer Weihnachtsbaum“."],
+  ["Lots of families are at the beach. There's a barbecue.","Viele Familien feiern draußen am Strand und grillen."],
+  ["For pudding there's pavlova: it's white, with strawberries and kiwi fruit. Yum!","Zum Nachtisch gibt es Pavlova, eine Baiser-Torte mit Sahne und Früchten."]]}},
+
+/* ---- Boxing Day: erscheint erst ab grammatikBis:14 (G14–G18) ---- */
+{ab:14,name:"Boxing Day",kurz:"Boxing Day",ico:"⚽",thema:"Unit 2 · G14 can, G15 Imperativ, G16 s-Genitiv, G17 of, G18 this/that",
+ vokabeln:[["Art","Kunst"],["English","Englisch"],["German","Deutsch"],["Geography","Erdkunde"],["Maths","Mathematik"],["Science","Naturwissenschaften"],["Music","Musik"],["French","Französisch"],["History","Geschichte"],["PE","Sport"],["Be polite.","Sei höflich."],["to forget","vergessen"],["to bring","mitbringen"],["to run","rennen"],["to wear","tragen"]],
+ aufgaben:[
+ {g:14,t:"mc",q:"I ___ play football. I'm good!",opts:["can","can't","am","have"],a:0,h:"können → can"},
+ {g:14,t:"in",q:"Can you skate? – Yes, I ___.",a:["can"],h:"Kurzantwort: Yes, I can."},
+ {g:14,t:"mc",q:"Can we go to the shops? – No, you ___.",opts:["can't","can","aren't","haven't"],a:0,h:"No, you can't."},
+ {g:14,t:"mc",q:"Welcher Satz ist richtig?",opts:["He can play football.","He cans play football.","He can plays football.","He can to play football."],a:0,h:"can ist in allen Personen gleich."},
+ {g:15,t:"mc",q:"___ the box!",opts:["Open","Opens","Opening","To open"],a:0,h:"Imperativ = Grundform"},
+ {g:15,t:"mc",q:"___ forget your scarf!",opts:["Don't","Not","No","You don't"],a:0,h:"Verneinter Imperativ: Don't + Grundform"},
+ {g:15,t:"in",q:"___ late for the match! (nicht zu spät sein)",a:["don't be"],h:"Don't + be"},
+ {g:16,t:"mc",q:"This is ___ ball. (Tom)",opts:["Tom's","Toms","Toms'","Tom"],a:0,h:"Name + 's"},
+ {g:16,t:"mc",q:"These are the ___ presents. (the girls)",opts:["girls'","girl's","girls's","girls"],a:0,h:"Plural auf -s: nur Apostroph"},
+ {g:17,t:"mc",q:"Welche Form ist richtig?",opts:["the door of the shop","the shop's door of","the door the shop","the of door shop"],a:0,h:"Bei Sachen meistens mit of."},
+ {g:18,t:"mc",q:"___ is my present here, and ___ is your present over there.",opts:["This … that","That … this","These … those","Those … these"],a:0,h:"nah → this, fern → that"},
+ {g:18,t:"mc",q:"___ boxes here are new.",opts:["These","Those","This","That"],a:0,h:"nah + Plural → these"},
+ {g:18,t:"mc",q:"Look at ___ people over there!",opts:["those","these","this","that"],a:0,h:"fern + Plural → those"},
+ {g:14,t:"order",q:"Bilde die Frage.",de:"Können wir heute Fußball spielen?",w:["Can","we","play","football","today?"]},
+ {g:15,t:"order",q:"Bilde den Satz.",de:"Öffne die Geschenke noch nicht!",w:["Don't","open","the","presents","now!"]}
+ ],
+ humbug:[{g:14,t:"in",q:"Can you skate? – No, I ___.",a:["can't"],h:"No, I can't."},{g:16,t:"in",q:"This is ___ ball. (Tom)",a:["tom's"],h:"Name + 's"}],
+ clip:{szene:"boxing",videos:[],datum:"26th December",titel:"Boxing Day",saetze:[
+  ["The 26th of December is Boxing Day.","Der 26. Dezember heißt in Großbritannien Boxing Day."],
+  ["The name is from the Christmas boxes for workers.","Früher bekamen Dienstboten und Arbeiter an diesem Tag eine Schachtel (box) mit Geschenken."],
+  ["Today, lots of people go to football matches or to the shops.","Heute gibt es viele Fußballspiele und in den Läden beginnen die großen Sales."],
+  ["Can you play football on Boxing Day? Yes, you can!","Viele Familien gehen auch einfach spazieren, egal bei welchem Wetter."]]}}
+]};
+</script>
+<script>
+{
+const D=window.SPIEL,GB=D.grammatikBis||13;let LV,LIVES;
+const ACT=D.etappen.filter(e=>e.aktiv!==false&&(!e.ab||e.ab<=GB));
+const GW=D.geheimwoerter.find(g=>[...g.wort].length===ACT.length)||D.geheimwoerter[0],WORD=GW.wort.toUpperCase();
+const STAGES=ACT.map((e,i)=>({name:e.name,short:e.kurz,ico:e.ico||"⭐",topic:e.thema,voc:e.vokabeln||[],fix:(e.aufgaben||[]).filter(q=>!q.g||q.g<=GB),hum:(e.humbug||[]).filter(q=>!q.g||q.g<=GB),L:[...WORD][i]||"★",clip:e.clip}));
+const $=s=>document.querySelector(s);
+const B=(en,de)=>`${en}<button class="dep" type="button" aria-expanded="false" title="Auf Deutsch anzeigen">DE</button><span class="de" hidden>${de}</span>`;
+document.addEventListener("click",e=>{const b=e.target.closest(".dep");if(!b)return;e.stopPropagation();const d=b.nextElementSibling;d.hidden=!d.hidden;b.setAttribute("aria-expanded",String(!d.hidden))},true);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>" "+s.toLowerCase().replace(/[’‘`´ʼ′‛‚＇ˈ]/g,"'").replace(/\s*'\s*/g,"'").replace(/[!?.,;:„“"…\/–—-]/g," ").replace(/\s+/g," ").trim()+" ";
+const expand=s=>norm(s).replace(/can't/g,"can not").replace(/cannot/g,"can not").replace(/won't/g,"will not").replace(/n't /g," not ").replace(/'m /g," am ").replace(/'re /g," are ").replace(/'ve /g," have ")
+  .replace(/ (what|who|where)'s (\w+) got /g," $1 has $2 got ").replace(/ (it|he|she|there|what|who|where|that|here|grandma|lily|ben)'s got /g," $1 has got ").replace(/ (it|he|she|there|what|who|where|that|here)'s /g," $1 is ")
+  .replace(/ favorite /g," favourite ").replace(/ color /g," colour ").replace(/ colors /g," colours ").replace(/\s+/g," ").trim();
+
+/* ---------- sound: Claude voice, else device voice; beeps as real audio files (iPad-safe) ---------- */
+const AU=(()=>{
+ const TTS=('speechSynthesis' in window)?window.speechSynthesis:null;let voice=null,CT=null,started=false,dismissed=false;
+ const pick=()=>{try{const v=TTS.getVoices();voice=v.find(x=>x.lang==='en-GB')||v.find(x=>/^en/.test(x.lang))||null}catch(e){}};
+ try{pick();TTS.onvoiceschanged=pick}catch(e){}
+ (async()=>{try{if(window.claude&&window.claude.use)CT=await window.claude.use('tts')}catch(e){CT=null}})();
+ const box=()=>document.getElementById('snd');
+ const warn=()=>{const w=box();if(w&&!dismissed)w.hidden=false};
+ const hide=()=>{const w=box();if(w)w.hidden=true};
+ const mkWav=(notes,type,vol,secs)=>{const sr=22050,len=Math.ceil(sr*(secs||notes.length*.09+.3)),d=new Float32Array(len);
+  notes.forEach((f,k)=>{const s0=Math.floor(k*.09*sr),n=Math.floor(.24*sr);for(let i=0;i<n&&s0+i<len;i++){const t=i/sr,env=Math.min(1,t/.015)*Math.exp(-t*12),ph=(f*t)%1;const w=type==='sq'?(ph<.5?1:-1)*.5:(4*Math.abs(ph-.5)-1);d[s0+i]+=w*env*vol}});
+  const b=new ArrayBuffer(44+len*2),v=new DataView(b),W=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  W(0,'RIFF');v.setUint32(4,36+len*2,true);W(8,'WAVE');W(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);W(36,'data');v.setUint32(40,len*2,true);
+  for(let i=0;i<len;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))};
+ let SND=null;try{SND={good:mkWav([523,659,784],'tri',.6),bad:mkWav([220,180],'sq',.25),win:mkWav([523,659,784,1046,784,1046],'tri',.6),quiet:mkWav([],'tri',0,2)}}catch(e){}
+ const el=(()=>{try{const a=new Audio();a.setAttribute('playsinline','');return a}catch(e){return null}})();
+ /* a silent looping sound keeps the iPad's audio open, also with the mute switch on */
+ const unlock=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{if(el&&SND&&el.paused){if(!el.src)el.src=SND.quiet;el.loop=true;el.play().catch(()=>{})}}catch(e){}};
+ document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
+ const KEEP=[];
+ const browser=ts=>new Promise(res=>{unlock();if(!TTS){warn();res();return}
+  try{if(TTS.paused)TTS.resume();if(TTS.speaking||TTS.pending)TTS.cancel();started=false;let left=ts.length;
+   ts.forEach(t=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.85;u.volume=1;KEEP.push(u);if(KEEP.length>12)KEEP.shift();
+    u.onstart=()=>{started=true;hide()};u.onend=()=>{if(--left<=0)res()};u.onerror=e=>{if(!/interrupted|canceled/.test(e.error||''))warn();res()};TTS.speak(u)});
+   setTimeout(()=>{if(!started&&!TTS.speaking){warn();res()}},2500)}catch(e){warn();res()}});
+ const say=(...ts)=>{ts=ts.filter(Boolean).map(String);if(!ts.length)return Promise.resolve();
+  if(CT)return CT.speak(ts.map(t=>({text:t,rate:.85,language:'en'}))).catch(e=>{const c=e&&e.code;if(c==='not_granted'){CT=null;return browser(ts)}if(c&&!/stopped|interrupted|replaced|cancel|busy/i.test(c))warn()});
+  return browser(ts)};
+ const stop=()=>{try{CT&&CT.stop()}catch(e){}try{TTS&&(TTS.speaking||TTS.pending)&&TTS.cancel()}catch(e){}};
+ /* beep, then (optionally) speak once the beep is over, so the two never fight on iPad */
+ const beep=(kind,then)=>{unlock();let done=false;const go=()=>{if(!done){done=true;if(then)then()}};
+  try{if(TTS&&(TTS.speaking||TTS.pending))TTS.cancel()}catch(e){}
+  try{if(!SND){go();return}const a=new Audio(kind===1?SND.good:kind==='win'?SND.win:SND.bad);a.setAttribute('playsinline','');a.onended=go;a.onerror=go;a.play().catch(go);setTimeout(go,kind==='win'?1300:900)}catch(e){go()}};
+ /* Tonprobe for teachers: shows step by step what works on this device */
+ const test=d=>{const out=[];const put=()=>{d.innerHTML=out.map(x=>`<div>${x}</div>`).join('')};
+  beep(1);out.push('1. Piepton: wurde gerade abgespielt. Hast du ihn gehört?');
+  out.push('2. Claude-Stimme: '+(CT?'verfügbar':'nicht verfügbar (dann spricht die Stimme des Geräts)'));
+  let nv=0,en=0;try{const v=TTS?TTS.getVoices():[];nv=v.length;en=v.filter(x=>/^en/i.test(x.lang)).length}catch(e){}
+  out.push('3. Sprachausgabe des Geräts: '+(TTS?`vorhanden (${nv} Stimmen, davon ${en} englisch)`:'nicht vorhanden'));
+  out.push('4. Testsatz „Hello! This is a test.“: wird gestartet …');put();
+  const res=t=>{out[3]='4. Testsatz: '+t;put()};
+  setTimeout(()=>{
+   if(CT){CT.speak([{text:'Hello! This is a test.',language:'en',rate:.9}]).then(()=>res('Claude-Stimme hat gesprochen ✓')).catch(e=>res('Claude-Stimme Fehler: '+((e&&e.code)||e)));return}
+   if(!TTS){res('keine Sprachausgabe möglich ✗');return}
+   try{TTS.cancel();const u=new SpeechSynthesisUtterance('Hello! This is a test.');u.lang='en-GB';if(voice)u.voice=voice;let ok=false;u.onstart=()=>{ok=true;res('Gerätestimme hat angefangen zu sprechen ✓')};u.onerror=e=>res('Gerätestimme Fehler: '+(e.error||'unbekannt'));TTS.speak(u);setTimeout(()=>{if(!ok)res('Gerätestimme hat nicht angefangen ✗')},3000)}catch(e){res('Fehler: '+e.message)}},700)};
+ const dismiss=()=>{dismissed=true;hide()};
+ return {say,stop,beep,test,dismiss,unlock};
+})();
+const SPK='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const spk=t=>`<button type="button" class="sp" data-say="${esc(t)}" aria-label="Vorlesen" title="Vorlesen">${SPK}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('.sp');if(b){e.preventDefault();AU.say(b.dataset.say)}});
+
+const vocKey=s=>expand(s).replace(/^to /,"");
+document.addEventListener("pointerdown",e=>{if(e.target.closest(".apo"))e.preventDefault()});
+document.addEventListener("click",e=>{const b=e.target.closest(".apo");if(!b)return;e.preventDefault();const i=b.parentNode.querySelector("input");if(!i||i.disabled)return;
+  const a=i.selectionStart??i.value.length,z=i.selectionEnd??i.value.length;i.value=i.value.slice(0,a)+"'"+i.value.slice(z);i.focus();i.setSelectionRange(a+1,a+1)});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let KEY,S;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function setLevel(id){LV=D.stufen.find(l=>l.id===id)||D.stufen[1]||D.stufen[0];LIVES=Math.max(1,LV.leben||3);
+  try{localStorage.setItem("xmas-en5-stufe",LV.id)}catch(e){}
+  KEY="xmas-en5-"+STAGES.length+"-"+LV.id;S={name:"",done:{},solved:false};
+  try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+  $("#lvl").textContent=`${LV.ico} ${LV.name}`;$("#livesTxt").textContent="❤️".repeat(LIVES);}
+const allDone=()=>STAGES.every((_,i)=>S.done[i]!==undefined);
+const unlocked=i=>i===0||S.done[i-1]!==undefined;
+
+/* ---------- map ---------- */
+function drawMap(){
+  const d="M40 480 C 120 470, 200 380, 320 390 S 470 480, 560 430 S 620 300, 700 300 S 860 420, 900 330 S 840 200, 900 170";
+  const tmp=document.createElementNS("http://www.w3.org/2000/svg","path");tmp.setAttribute("d",d);$("#map").appendChild(tmp);
+  const L=tmp.getTotalLength(),n=STAGES.length,pts=STAGES.map((_,i)=>{const p=tmp.getPointAtLength(L*(n<2?1:.06+.94*i/(n-1)));return[Math.round(p.x),Math.round(p.y)]});tmp.remove();
+  const trees=[[30,420,.8],[190,330,1.1],[250,470,.9],[420,500,.8],[470,330,1],[560,500,.9],[610,360,.8],[990,450,1.2],[870,480,.9],[640,470,1]];
+  const st=STAGES.map((s,i)=>{const [x,y]=pts[i],c=S.done[i]!==undefined?"done":unlocked(i)?"open":"";
+    return `<g class="st ${c}" data-i="${i}" tabindex="0" role="button" aria-label="${esc(s.name)}${c?"":" (gesperrt)"}">
+    <circle class="pulse" cx="${x}" cy="${y}" r="30" fill="none" stroke="#f4b938" stroke-width="4" opacity="0"/>
+    <circle class="ring" cx="${x}" cy="${y}" r="30"/>
+    <text class="ico" x="${x}" y="${y+9}">${c?(c==="done"?"✓":s.ico):"🔒"}</text>
+    <text x="${x}" y="${y+58}">${esc(s.short)}</text></g>`}).join("");
+  const sky=[[80,60],[220,30],[340,90],[520,40],[610,110],[760,50],[150,150],[450,150],[690,170],[40,120]];
+  $("#map").innerHTML=`<defs>
+   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081428"/><stop offset=".6" stop-color="#1b3a66"/><stop offset="1" stop-color="#2e5486"/></linearGradient>
+   <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8fd"/><stop offset="1" stop-color="#bccde3"/></linearGradient>
+   <g id="tree"><rect x="-4" y="0" width="8" height="12" fill="#5b3a24"/><path d="M0-58 L22-18 H10 L28 4 H-28 L-10-18 H-22Z" fill="#1f5c46"/><path d="M0-58 L22-18 H10 L28 4 H6 L-6-18 H4Z" fill="#164536"/><path d="M0-58 L9-42 L-9-42Z" fill="#fff"/></g>
+   <g id="house"><rect x="-26" y="-30" width="52" height="34" fill="#c98a5a"/><rect x="-26" y="-30" width="18" height="34" fill="#a86d44"/><path d="M-34-28 L0-56 L34-28Z" fill="#eef4fb"/><rect x="12" y="-52" width="9" height="16" fill="#8a4b30"/><rect x="4" y="-20" width="12" height="12" fill="#f4b938"/><rect x="-18" y="-14" width="10" height="18" fill="#5b3a24"/></g>
+   <radialGradient id="glow"><stop offset="0" stop-color="#f4b938" stop-opacity=".9"/><stop offset="1" stop-color="#f4b938" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1000" height="560" fill="url(#sky)"/>
+  ${sky.map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="${k%3?1.6:2.4}" fill="#fff" opacity=".8"/>`).join("")}
+  <circle cx="560" cy="70" r="60" fill="url(#glow)"/><path d="M560 42 L567 62 L589 62 L571 75 L578 96 L560 83 L542 96 L549 75 L531 62 L553 62Z" fill="#f4b938"/>
+  <path d="M0 260 L140 170 L250 230 L380 150 L520 240 L640 180 L760 250 L1000 190 V560 H0Z" fill="#3a5f91"/>
+  <path d="M140 170 L168 192 L148 189 L128 198 L110 190Z M380 150 L408 175 L386 170 L362 178 L350 172Z" fill="#eef4fb"/>
+  <!-- London: Big Ben -->
+  <g transform="translate(95 330)"><rect x="-16" y="-150" width="32" height="150" fill="#c9b27f"/><rect x="-16" y="-150" width="10" height="150" fill="#a98f5d"/><rect x="-20" y="-160" width="40" height="14" fill="#a98f5d"/><circle cx="0" cy="-122" r="11" fill="#fdf3cf" stroke="#5b4630" stroke-width="2"/><path d="M0-122 V-130 M0-122 H6" stroke="#5b4630" stroke-width="2"/><path d="M-18-160 L0-200 L18-160Z" fill="#3d5b48"/><path d="M0-200 V-212" stroke="#c9b27f" stroke-width="3"/></g>
+  <!-- New York skyline -->
+  <g fill="#24406b">${[[255,250,26,110],[284,250,22,150],[309,250,30,125],[342,250,20,175],[365,250,26,135],[394,250,22,100]].map(([x,y,w,h])=>`<rect x="${x}" y="${y-h}" width="${w}" height="${h}"/>`).join("")}<path d="M352 75 L352 60 L356 75Z"/></g>
+  <g fill="#f4b938" opacity=".7">${Array.from({length:26},(_,k)=>`<rect x="${258+((k*37)%150)}" y="${150+((k*53)%90)}" width="4" height="5"/>`).join("")}</g>
+  <path d="M0 330 C 200 270, 350 330, 520 300 S 820 250, 1000 290 V560 H0Z" fill="#9fb6d4"/>
+  <!-- sea + Sydney -->
+  <path d="M740 300 C 800 290, 900 280, 1000 286 V330 C 900 330, 820 336, 740 320Z" fill="#3d7fc0"/>
+  <g transform="translate(905 175)"><rect x="-70" y="0" width="150" height="12" fill="#d9c7a8"/><path d="M-60 0 C-55-40,-30-62,-10-66 C-24-40,-24-16,-20 0Z" fill="#f4f8fd"/><path d="M-20 0 C-12-48,14-74,38-78 C22-48,20-20,24 0Z" fill="#e2ebf6"/><path d="M24 0 C30-30,50-46,70-48 C58-30,58-14,62 0Z" fill="#f4f8fd"/></g>
+  <path d="M0 400 C 180 350, 380 420, 600 380 S 900 330, 1000 360 V560 H0Z" fill="url(#hill)"/>
+  ${trees.map(([x,y,s])=>`<use href="#tree" transform="translate(${x} ${y}) scale(${s})"/>`).join("")}
+  <use href="#house" transform="translate(520 470)"/><use href="#house" transform="translate(590 500) scale(.8)"/><use href="#house" transform="translate(740 395) scale(.9)"/><use href="#house" transform="translate(205 535) scale(.8)"/>
+  <path d="${d}" fill="none" stroke="#0c1d36" stroke-width="16" stroke-linecap="round" opacity=".25"/>
+  <path d="${d}" fill="none" stroke="#f4b938" stroke-width="5" stroke-dasharray="2 14" stroke-linecap="round"/>
+  ${st}`;
+  $("#map").querySelectorAll(".st").forEach(g=>{const go=()=>{const i=+g.dataset.i;unlocked(i)?openStage(i):toast(i)};g.onclick=go;g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+  $("#keys").innerHTML=[...WORD].map((c,i)=>{const g=S.done[i]!==undefined;return `<div class="key ${g?"got":""}">${g?esc(c):""}</div>`}).join("");
+  const tot=Object.values(S.done).reduce((a,b)=>a+b,0);$("#stars").textContent=`⭐ ${tot} / ${STAGES.length*3}`;
+}
+function toast(i){showCard(`<h2>Not yet!</h2><p class="sub">${B(`First: „${esc(STAGES[i-1].name)}“.`,`Noch gesperrt. Löse zuerst „${esc(STAGES[i-1].name)}“.`)}</p><div class="foot"><span></span><button class="go" id="x">OK</button></div>`);$("#x").onclick=close}
+
+/* ---------- modal ---------- */
+const ov=$("#ov"),card=$("#card");let clipT=null,clipTok=0;
+function showCard(h){clearInterval(clipT);card.innerHTML=h;ov.classList.add("on");card.scrollTop=0;const f=card.querySelector("input,button.go,.opt,.tile");f&&f.focus()}
+function close(){clearInterval(clipT);clipTok++;AU.stop();ov.classList.remove("on");drawMap()}
+
+/* ---------- stage play ---------- */
+let cur,qi,errs,QS=[];
+function vocabQs(voc){
+  const out=[],seenL=new Set(),seenR=new Set(),pick=[];
+  for(const p of shuffle(voc)){if(seenL.has(p[0])||seenR.has(p[1]))continue;seenL.add(p[0]);seenR.add(p[1]);pick.push(p);if(pick.length===(LV.paare||5))break}
+  if(pick.length>=3)out.push({t:"match",pairs:pick});
+  const rest=voc.filter(p=>!pick.includes(p)),pool=rest.length>=4?rest:voc;
+  if(LV.vokabelnTippen){const ok=pool.filter(p=>!/[.!…]/.test(p[0]));if(ok.length){const p=ok[Math.floor(Math.random()*ok.length)];
+    out.push({t:"in",q:`How do you say „${p[1]}“ in English?`,qde:`Wie heißt „${p[1]}“ auf Englisch?`,a:[p[0]],h:"",voc:true})}return out}
+  if(pool.length>=4){const p=pool[Math.floor(Math.random()*pool.length)],en=LV.id==="flake"?true:Math.random()<.5,k=en?0:1;
+    const wrong=shuffle(voc.filter(x=>x!==p&&x[1-k]!==p[1-k]).map(x=>x[1-k])).filter((v,i,a)=>a.indexOf(v)===i).slice(0,3);
+    if(wrong.length===3)out.push({t:"mc",q:en?`What is „${p[0]}“ in German?`:`How do you say „${p[1]}“ in English?`,qde:en?`Was heißt „${p[0]}“ auf Deutsch?`:`Wie heißt „${p[1]}“ auf Englisch?`,opts:[p[1-k],...wrong],a:0,h:""})}
+  return out}
+function pickFix(s){
+  const N=Math.max(1,D.aufgabenProRunde||7),id=q=>q.q+"|"+(q.de||"");let seen={};
+  try{seen=JSON.parse(localStorage.getItem("xmas-en5-gesehen")||"{}")}catch(e){}
+  let mine=new Set(seen[s.name]||[]);
+  if(s.fix.filter(q=>!mine.has(id(q))).length<N)mine=new Set();
+  const pool=shuffle(s.fix).sort((a,b)=>mine.has(id(a))-mine.has(id(b))),out=[];let orders=0;
+  for(const q of pool){if(out.length>=N)break;if(q.t==="order"&&orders>=2)continue;if(q.t==="order")orders++;out.push(q)}
+  for(const q of pool){if(out.length>=N)break;if(!out.includes(q))out.push(q)}
+  out.forEach(q=>mine.add(id(q)));seen[s.name]=[...mine];try{localStorage.setItem("xmas-en5-gesehen",JSON.stringify(seen))}catch(e){}
+  return [...out.filter(q=>q.t!=="order"),...out.filter(q=>q.t==="order")]}
+function openStage(i){cur=i;qi=0;errs=0;
+  const s=STAGES[i],vq=vocabQs(s.voc);QS=pickFix(s);if(vq[1])QS.splice(Math.min(2,QS.length),0,vq[1]);if(vq[0])QS.splice(Math.ceil(QS.length/2)+1,0,vq[0]);if(s.hum.length)QS.push(Object.assign({boss:true},s.hum[Math.floor(Math.random()*s.hum.length)]));
+  showCard(`<h2>${esc(s.name)}</h2><p class="sub">${esc(s.topic)} · ${QS.length} questions</p><p>${B(`Answer all the questions and find the next letter. Level ${LV.ico} ${esc(LV.name)}: you have got ${"❤️".repeat(LIVES)} lives. A mistake = one life.`,`Löse alle Aufgaben und finde den nächsten Buchstaben. Stufe ${esc(LV.name)}: Du hast ${LIVES} Leben. Jeder Fehler kostet eins.`)}</p><div class="foot"><button class="ghost" style="color:#5a6a82" id="x" title="Zurück zur Karte">Back to the map</button><button class="go" id="g">Let's go!</button></div>`);
+  $("#x").onclick=close;$("#g").onclick=ask}
+function INSTR(q){
+  if(q.t==="mc")return `<p class="qd">${B("Choose the right answer.","Wähle die richtige Antwort.")}</p>`;
+  if(q.t==="match")return `<p class="q">${B("Find the pairs: English – German.","Finde die Paare: Englisch – Deutsch.")}</p>`;
+  if(q.t==="order")return `<p class="q">${B("Put the words in the right order.","Bring die Wörter in die richtige Reihenfolge.")}</p>${q.de?`<p class="qd">German: „${esc(q.de)}“</p>`:""}`;
+  if(q.satz)return `<p class="qd">${B("Write the whole sentence.","Schreib den ganzen Satz.")}${LV.startHilfe?`<br>Tip: The sentence starts with <b>${esc(q.a[0].split(" ")[0].replace(/[,.!?]/g,""))} …</b>`:""}</p>`;
+  const h=LV.startHilfe?`<br>Tip: <b>${esc(q.a[0].replace(/[^\s']/g,(c,i)=>i===0?c:"_ ").trim())}</b> (${q.a[0].replace(/[\s']/g,"").length} letters)`:"";
+  return `<p class="qd">${q.voc?B("Write the English word.","Schreib das englische Wort."):B("Write the right word in the gap.","Schreib das richtige Wort in die Lücke.")}${h}</p>`}
+function ask(){
+  const s=STAGES[cur],q=QS[qi];
+  const bar=QS.map((_,k)=>`<i class="${k<qi?"ok":k===qi?"now":""}"></i>`).join("");
+  let body="";
+  if(q.t==="mc")body=`<div class="opts">${shuffle(q.opts.map((o,k)=>[o,k])).map(([o,k])=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div>`;
+  if(q.t==="in")body=`<form class="inrow" id="f"><input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Antwort"><button type="button" class="apo" title="Apostroph einfügen" aria-label="Apostroph einfügen">'</button><button class="go" title="Prüfen">Check</button></form>`;
+  if(q.t==="match"){const L=shuffle(q.pairs.map((p,k)=>[p[0],k])),R=shuffle(q.pairs.map((p,k)=>[p[1],k]));
+    body=`<div class="match"><div class="col">${L.map(([t,k])=>`<button class="tile" data-s="l" data-k="${k}">${esc(t)}</button>`).join("")}</div><div class="col">${R.map(([t,k])=>`<button class="tile" data-s="r" data-k="${k}">${esc(t)}</button>`).join("")}</div></div>`}
+  if(q.t==="order"){const X=LV.id==="flake"?null:distractor(q.w);const all=q.w.concat(X?[X]:[]);let w=shuffle(all.map((t,k)=>[t,k]));if(w.every(([_,k],j)=>k===j))w.reverse();
+    body=`<div class="line" id="line" aria-label="Dein Satz"></div><div class="pool" id="pool">${w.map(([t,k])=>`<button class="tile" data-k="${k}">${esc(t)}</button>`).join("")}</div><button class="go" id="chk" disabled title="Prüfen">Check</button>${X?`<p class="qd" style="margin-top:8px">${B("Careful: one word is extra!","Achtung: Ein Wort ist zu viel!")}</p>`:""}`}
+  showCard(`<h2>${esc(s.name)}</h2><div class="bar">${bar}</div>${q.boss?`<div class="humbug">${HUM(false)}<div><b>The Humbug question!</b><p>${B("Bah! I'm the Humbug and I hate Christmas. This question is very hard!","Bah! Ich bin der Humbug und hasse Weihnachten. Das ist die schwerste Frage der Station!")}</p></div></div>`:""}${q.t==="mc"||q.t==="in"?`<div class="qline"><p class="q">${q.qde?B(esc(q.q),esc(q.qde)):esc(q.q)}</p>${speakable(q)?spk(speakText(q)):""}</div>`:""}${INSTR(q)}${body}<p class="fb" id="fb" aria-live="polite"></p><div class="foot"><button class="ghost" style="color:#5a6a82" id="x" title="Pause">Pause</button><span style="color:#5a6a82;font-size:15px"><span id="hearts" aria-label="Leben" style="font-size:20px;letter-spacing:2px;margin-right:10px">${hearts()}</span>Question ${qi+1} of ${QS.length}</span></div>`);
+  $("#x").onclick=close;
+  const fb=$("#fb");
+  const wrong=msg=>{AU.beep(0);errs++;$("#hearts").innerHTML=hearts();fb.className="fb no";
+    if(errs>=LIVES){fb.innerHTML=B("Oh no! No more lives.","Oh nein, kein Leben mehr!");card.querySelectorAll("button:not(#x),input").forEach(b=>b.disabled=true);setTimeout(gameOver,1100);return}
+    const v=LIVES-errs;fb.innerHTML=B(`Sorry, that's wrong. You have got ${v===1?"one life":`${v} lives`} now.`,`Leider falsch. Noch ${v} Leben.`)+(msg&&LV.tipps?`<span style="display:block;font-weight:400;margin-top:6px">💡 Tipp: ${esc(msg)}</span>`:"")};
+  const right=()=>{fb.className="fb ok";const pr=q.boss?"Grrr! You beat the Humbug!":shuffle(["Great!","Very good!","Well done!","Super!"])[0];fb.innerHTML=pr;card.querySelectorAll("button:not(#x):not(.sp)").forEach(b=>b.disabled=true);
+    const full=solvedText(q);let gone=false;const go=()=>{if(!gone){gone=true;next()}};
+    if(full){AU.beep(1,()=>AU.say(full).then(()=>setTimeout(go,350)));setTimeout(go,9000)}else{AU.beep(1);setTimeout(go,1000)}};
+  if(q.t==="mc")card.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(+b.dataset.k===q.a){b.classList.add("right");right()}else{b.classList.add("wrong");b.disabled=true;wrong(q.h)}});
+  if(q.t==="in"){const inp=$("#inp");
+    $("#f").onsubmit=e=>{e.preventDefault();const v=inp.value;if(!v.trim())return;
+      const f=q.voc?vocKey:expand;
+      if(q.a.some(a=>f(a)===f(v)))right();else{inp.select();wrong(q.h)}}}
+  if(q.t==="match"){let sel=null,left=q.pairs.length;
+    card.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{
+      if(!sel||sel.dataset.s===b.dataset.s){sel&&sel.classList.remove("sel");sel=b;b.classList.add("sel");return}
+      if(sel.dataset.k===b.dataset.k){[sel,b].forEach(t=>{t.classList.remove("sel");t.classList.add("right","gone")});sel=null;if(--left===0)right()}
+      else{const a=sel;[a,b].forEach(t=>t.classList.add("wrong"));setTimeout(()=>[a,b].forEach(t=>t.classList.remove("wrong","sel")),400);sel=null;wrong("")}})}
+  if(q.t==="order"){const line=$("#line"),pool=$("#pool"),chk=$("#chk"),X=pool.children.length>q.w.length;
+    const all=[...pool.children].sort((a,b)=>a.dataset.k-b.dataset.k).map(b=>b.textContent);
+    const mv=b=>{(b.parentNode===pool?line:pool).appendChild(b);b.classList.remove("wrong");chk.disabled=X?line.children.length<q.w.length:pool.children.length>0};
+    card.querySelectorAll("#pool .tile").forEach(b=>b.onclick=()=>mv(b));
+    chk.onclick=()=>{const got=[...line.children].map(b=>b.textContent).join(" "),ok=[q.w.join(" "),...(q.alt||[])].map(expand);
+      if(ok.includes(expand(got)))right();
+      else{[...line.children].forEach((b,j)=>{if(+b.dataset.k>=q.w.length||all[+b.dataset.k]!==q.w[j])b.classList.add("wrong")});wrong(`Der Satz beginnt mit „${q.w[0]}“.`)}}}
+}
+const SWAP={is:"are",are:"is","isn't":"aren't","aren't":"isn't",has:"have",have:"has","haven't":"hasn't","hasn't":"haven't",who:"whose",whose:"who",what:"where",where:"what",our:"we",we:"our",your:"you",you:"your",his:"he",her:"she",an:"a",a:"an",there:"their"};
+function distractor(w){const low=w.map(t=>t.replace(/[.,!?]/g,"").toLowerCase());
+  for(const t of w){const c=t.replace(/[.,!?]/g,""),k=c.toLowerCase(),x=SWAP[k];if(x&&!low.includes(x))return c[0]===c[0].toUpperCase()&&c[0]!==c[0].toLowerCase()?x[0].toUpperCase()+x.slice(1):x}
+  return null}
+const ENG=t=>!/[äöüßÄÖÜ]|Übersetze|Nein\)|Ja\)|Bilde|Welche|Wie |Kurzform|verneint|Pronomen|Short form|Long form|Which plural|Welcher/.test(t);
+const speakable=q=>!q.voc&&!q.qde&&ENG(q.q);
+const speakText=q=>q.q.replace(/\s*\([^)]*\)/g,"").replace(/_{3}/g,"…");
+function solvedText(q){
+  if(q.t==="order")return q.w.join(" ");
+  if(q.satz)return q.a[0];
+  if(q.t==="match"||q.voc||q.qde||!/_{3}/.test(q.q)||!ENG(q.q))return "";
+  const ans=q.t==="mc"?q.opts[q.a]:q.a[0],gaps=(q.q.match(/_{3}/g)||[]).length,parts=ans.includes("…")?ans.split(" … "):gaps>1?ans.split(" "):[ans];
+  if(parts.length!==gaps)return "";
+  let i=0,t=q.q.replace(/\s*\([^)]*\)/g,"").replace(/_{3}/g,()=>parts[i++]);
+  return t[0].toUpperCase()+t.slice(1)}
+/* The Humbug: an original grumpy snow troll who wants to steal Christmas */
+const HUM=grin=>`<svg viewBox="0 0 120 130" width="96" height="104" aria-hidden="true"><path d="M22 70 L4 40 L34 58Z M98 70 L116 40 L86 58Z" fill="#4f8a2e"/><ellipse cx="60" cy="84" rx="44" ry="40" fill="#6fb33f"/><ellipse cx="60" cy="96" rx="30" ry="22" fill="#a6d77a"/>
+ <rect x="34" y="14" width="52" height="36" rx="3" fill="#14243d"/><rect x="24" y="46" width="72" height="8" rx="3" fill="#14243d"/><rect x="34" y="38" width="52" height="7" fill="#c8243a"/>
+ <path d="M38 66 L54 ${grin?72:62}" stroke="#14243d" stroke-width="5" stroke-linecap="round"/><path d="M82 66 L66 ${grin?72:62}" stroke="#14243d" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="47" cy="76" r="7" fill="#f4e36a"/><circle cx="73" cy="76" r="7" fill="#f4e36a"/><circle cx="48" cy="77" r="3" fill="#14243d"/><circle cx="72" cy="77" r="3" fill="#14243d"/>
+ ${grin?`<path d="M38 92 Q60 116 82 92 Z" fill="#14243d"/><path d="M44 93 h32 l-4 6 h-24z" fill="#fff"/>`:`<path d="M44 100 Q60 90 76 100" stroke="#14243d" stroke-width="4" fill="none" stroke-linecap="round"/>`}
+ <path d="M24 110 Q60 126 96 110 L96 118 Q60 132 24 118Z" fill="#6b4f8a"/><path d="M30 112 l6 10 M44 116 l4 10 M60 118 v10 M76 116 l-4 10 M90 112 l-6 10" stroke="#c4dcf0" stroke-width="3"/></svg>`;
+const hearts=()=>"❤️".repeat(Math.max(0,LIVES-errs))+"🤍".repeat(Math.min(LIVES,errs));
+function gameOver(){
+  showCard(`<h2>No more lives!</h2><p class="sub">${esc(STAGES[cur].name)}</p><div class="humbug">${HUM(true)}<div><b>Ha ha ha!</b><p>${B("Never mind – try again! But I'm sure you can't beat me!","Macht nichts, versuch's nochmal! Aber mich schlägst du sowieso nicht!")}</p></div></div><p>${B(`You have got ${LIVES} mistakes. Read the tips and try the station again. The vocabulary questions are new!`,`Du hast ${LIVES} Fehler gemacht. Lies die Tipps und starte die Station neu. Die Vokabelaufgaben sind beim nächsten Versuch andere!`)}</p>
+  <div class="foot"><button class="ghost" style="color:#5a6a82" id="x" title="Zur Karte">Map</button><button class="go" id="g" title="Nochmal versuchen">Try again!</button></div>`);
+  $("#x").onclick=close;$("#g").onclick=()=>{openStage(cur);ask()};AU.say("Ha ha ha! Never mind. Try again!")}
+function next(){qi++;qi<QS.length?ask():finish()}
+
+/* ---------- clips: animated scenes ---------- */
+const P=(x,y,c)=>`<g transform="translate(${x} ${y})"><path d="M-13 0 L-9-42 H9 L13 0Z" fill="${c}"/><rect x="-9" y="-44" width="18" height="6" fill="#eef4fb"/><circle cy="-53" r="10" fill="#f2c9a0"/><circle cx="-3" cy="-54" r="1.4" fill="#14243d"/><circle cx="3" cy="-54" r="1.4" fill="#14243d"/><path d="M-3-49 Q0-46 3-49" stroke="#14243d" fill="none" stroke-width="1.2"/></g>`;
+const STAR=(x,y,r,c,cls="")=>{let p="";for(let k=0;k<10;k++){const a=Math.PI/5*k-Math.PI/2,rr=k%2?r*.45:r;p+=(k?"L":"M")+(x+rr*Math.cos(a)).toFixed(1)+" "+(y+rr*Math.sin(a)).toFixed(1)}return `<path class="${cls}" d="${p}Z" fill="${c}"/>`};
+const lightsIn=(cx,top,bot,half,cols,cls)=>{let o="",k=0;for(let y=top+22;y<bot;y+=17)for(let x=cx-half;x<=cx+half;x+=half*2/cols){const w=(y-top)/(bot-top)*half;if(Math.abs(x-cx)<w-6){o+=`<circle class="tw" style="animation-delay:${(k*.37)%1.3}s" cx="${x.toFixed(0)}" cy="${y}" r="3.2" fill="${cls[k%cls.length]}"/>`;k++}}return o};
+const flakes=n=>Array.from({length:n},(_,k)=>`<circle class="fall" style="animation-delay:${-(k*.73)%6}s" cx="${(k*67)%600}" cy="0" r="${1.5+(k%3)}" fill="#fff" opacity=".8"/>`).join("");
+const SCENES={
+london:()=>`<rect width="600" height="300" fill="#10264a"/>${[[40,30],[150,20],[420,40],[560,25],[250,60]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join("")}
+ <rect x="0" y="130" width="160" height="125" fill="#22406a"/>${[20,55,90,125].map(x=>`<rect x="${x}" y="150" width="14" height="80" fill="#2e5182"/>`).join("")}<path d="M-5 132 L80 100 L165 132Z" fill="#2b4b78"/>
+ <rect x="498" y="40" width="16" height="215" fill="#7d93b3"/><rect x="486" y="236" width="40" height="20" fill="#6a809f"/><circle cx="506" cy="32" r="9" fill="#7d93b3"/>
+ <rect y="252" width="600" height="48" fill="#e6eef7"/>
+ <rect x="292" y="236" width="16" height="20" fill="#5b3a24"/><path d="M300 40 L346 112 H326 L372 180 H348 L400 246 H200 L252 180 H228 L274 112 H254Z" fill="#1f5c46"/>
+ ${lightsIn(300,40,240,96,10,["#fff6d6"])}${STAR(300,38,16,"#f4b938","tw")}
+ ${P(70,262,"#c8243a")}${P(104,262,"#3a5f91")}${P(138,262,"#c8243a")}
+ <g transform="translate(160 214)"><path d="M0 0 V46" stroke="#14243d" stroke-width="3"/><rect x="-8" y="-14" width="16" height="16" rx="3" fill="#f4b938"/></g>
+ ${["♪","♫","♪"].map((n,k)=>`<text class="note" style="animation-delay:${k*1.05}s" x="${80+k*30}" y="190" font-size="22" fill="#f4b938">${n}</text>`).join("")}`,
+nyc:()=>`<rect width="600" height="300" fill="#0d1b33"/>
+ ${[[10,90,50],[62,40,40],[105,120,48],[160,60,36],[410,70,44],[456,30,50],[510,100,40],[552,55,48]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${260-y}" fill="#1f3558"/>`).join("")}
+ ${Array.from({length:40},(_,k)=>`<rect class="tw" style="animation-delay:${(k*.29)%1.3}s" x="${[18,70,112,166,418,464,518,560][k%8]+(k*7)%22}" y="${[100,55,130,70,80,40,110,65][k%8]+((k*29)%120)}" width="5" height="7" fill="#f4d27a"/>`).join("")}
+ <rect x="280" y="215" width="40" height="30" fill="#2a3e60"/><rect x="292" y="190" width="16" height="30" fill="#5b3a24"/>
+ <path d="M300 34 L342 100 H322 L364 160 H340 L386 214 H214 L260 160 H236 L278 100 H258Z" fill="#1d5a43"/>
+ ${lightsIn(300,34,210,86,9,["#e8445a","#f4b938","#5ab0ff","#7ee0a0"])}${STAR(300,32,18,"#f4b938","tw")}
+ <ellipse cx="300" cy="268" rx="250" ry="30" fill="#cfe6f5"/><ellipse cx="300" cy="268" rx="250" ry="30" fill="none" stroke="#f4b938" stroke-width="3"/>
+ <g class="skate"><g transform="translate(300 270) scale(.7)">${P(0,0,"#c8243a")}</g></g><g class="skate2"><g transform="translate(300 266) scale(.6)">${P(0,0,"#3fb37f")}</g></g>
+ ${flakes(26)}`,
+eve:()=>`<defs><clipPath id="fpc"><rect x="232" y="160" width="136" height="100"/></clipPath></defs><rect width="600" height="300" fill="#3b2a4a"/><rect y="260" width="600" height="40" fill="#6b4a3a"/>
+ <rect x="182" y="110" width="236" height="150" fill="#a5523a"/>${Array.from({length:8},(_,k)=>`<path d="M182 ${128+k*17} H418" stroke="#8a4030" stroke-width="2"/>`).join("")}
+ <rect x="232" y="160" width="136" height="100" fill="#1a0f14"/>
+ <g clip-path="url(#fpc)"><g class="boots"><rect x="282" y="140" width="14" height="70" fill="#c8243a"/><rect x="304" y="140" width="14" height="70" fill="#c8243a"/><rect x="278" y="128" width="44" height="12" fill="#eef4fb"/><path d="M276 210 h24 v14 h-30 q-4 0 0-6Z" fill="#111"/><path d="M302 210 h24 q4 6 0 6 v8 h-24Z" fill="#111"/></g>
+ <path class="flick" d="M262 260 Q270 220 282 240 Q292 205 304 236 Q316 214 322 244 Q334 228 338 260Z" fill="#e8582a"/><path class="flick" style="animation-delay:.2s" d="M276 260 Q286 236 296 248 Q306 226 316 250 Q324 240 326 260Z" fill="#f4b938"/></g>
+ <rect x="166" y="98" width="268" height="16" rx="3" fill="#e8dcc8"/>
+ ${[[214,"#c8243a"],[300,"#3fb37f"],[386,"#c8243a"]].map(([x,c],k)=>`<g transform="translate(${x} 114)"><g class="sway" style="animation-delay:${k*.4}s"><g class="full"><path d="M-12 0 H12 V40 L26 52 Q32 66 16 68 L-6 68 Q-16 66 -12 54Z" fill="${c}"/><rect x="-14" y="0" width="28" height="11" rx="3" fill="#eef4fb"/></g></g></g>`).join("")}
+ <rect x="470" y="222" width="90" height="8" fill="#8a5a3a"/><rect x="510" y="230" width="10" height="30" fill="#8a5a3a"/><ellipse cx="515" cy="218" rx="40" ry="6" fill="#eef4fb"/>
+ <g class="eat"><circle cx="500" cy="210" r="11" fill="#c8894a"/>${STAR(500,210,6,"#f4dca0")}<path d="M520 214 L556 206 L524 202Z" fill="#f08a24"/><path d="M556 206 l8-6 m-8 6 l9 2" stroke="#3fb37f" stroke-width="3"/></g>
+ <rect x="470" y="192" width="12" height="24" rx="2" fill="#eef4fb" opacity=".9"/>
+ <g transform="translate(80 258)"><path d="M0-130 L36-70 H20 L50-20 H30 L60 0 H-60 L-30-20 H-50 L-20-70 H-36Z" fill="#1f5c46"/>${STAR(0,-132,10,"#f4b938","tw")}${[[-14,-80],[12,-55],[-28,-30],[22,-20],[0,-40]].map(([x,y],k)=>`<circle class="tw" style="animation-delay:${k*.3}s" cx="${x}" cy="${y}" r="4" fill="${["#e8445a","#f4b938","#5ab0ff"][k%3]}"/>`).join("")}</g>`,
+cracker:()=>`<rect width="600" height="300" fill="#8c1c2c"/>${Array.from({length:12},(_,k)=>STAR(30+k*50,20+(k%2)*16,4,"#f4b93855")).join("")}<rect y="226" width="600" height="74" fill="#f4ead8"/><rect y="226" width="600" height="6" fill="#e2d4bb"/>
+ <g class="bang"><path d="M300 96 L318 132 L356 118 L334 150 L370 170 L330 176 L340 214 L306 192 L284 224 L276 188 L238 196 L262 166 L232 140 L270 138 L262 100 L288 124Z" fill="#f4b938"/><text x="300" y="168" text-anchor="middle" font-size="24" font-weight="700" fill="#c8243a" font-family="Fredoka">BANG!</text></g>
+ <g class="pop1"><path d="M270 160 L270 136 L282 148 L292 130 L300 148 L308 130 L318 148 L330 136 L330 160Z" fill="#f4b938"/><text x="300" y="182" text-anchor="middle" font-size="13" fill="#fff" font-family="Fredoka">paper hat</text></g>
+ <g class="pop2"><rect x="272" y="146" width="56" height="30" fill="#fff" transform="rotate(-4 300 160)"/><text x="300" y="166" text-anchor="middle" font-size="12" fill="#14243d" font-family="Fredoka">joke ☺</text></g>
+ <g class="pop3"><circle cx="300" cy="160" r="13" fill="#5ab0ff"/><path d="M288 160 h24" stroke="#fff" stroke-width="4"/><text x="300" y="190" text-anchor="middle" font-size="13" fill="#fff" font-family="Fredoka">toy</text></g>
+ <g class="pullL"><ellipse cx="160" cy="162" rx="22" ry="18" fill="#f2c9a0"/><rect x="176" y="150" width="34" height="24" rx="4" fill="#3fb37f"/><path d="M210 146 L222 150 V174 L210 178Z" fill="#2e8a5f"/><rect x="222" y="144" width="78" height="36" rx="5" fill="#3fb37f"/>${[236,256,276].map(x=>`<rect x="${x}" y="144" width="6" height="36" fill="#f4b938"/>`).join("")}</g>
+ <g class="pullR"><rect x="300" y="144" width="78" height="36" rx="5" fill="#3fb37f"/>${[318,338,358].map(x=>`<rect x="${x}" y="144" width="6" height="36" fill="#f4b938"/>`).join("")}<path d="M378 150 L390 146 V178 L378 174Z" fill="#2e8a5f"/><rect x="390" y="150" width="34" height="24" rx="4" fill="#3fb37f"/><ellipse cx="440" cy="162" rx="22" ry="18" fill="#c99872"/></g>`,
+dinner:()=>`<rect width="600" height="300" fill="#f3e3c3"/><rect x="40" y="30" width="120" height="100" fill="#1b3a66"/>${flakes(0)}${[[60,50],[100,80],[140,60],[80,110],[130,100]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`).join("")}<path d="M100 30 V130 M40 80 H160" stroke="#fdfcf8" stroke-width="6"/>
+ <g transform="translate(470 40)"><rect width="100" height="70" rx="6" fill="#14243d"/><rect x="6" y="6" width="88" height="52" fill="#3a5f91"/><path class="blink" d="M30 44 L30 24 L40 34 L50 18 L60 34 L70 24 L70 44Z" fill="#f4b938"/><rect x="40" y="70" width="20" height="10" fill="#14243d"/></g>
+ <rect y="190" width="600" height="110" fill="#b52a35"/><rect y="190" width="600" height="10" fill="#9a1f2b"/>
+ ${[170,430].map(x=>`<ellipse cx="${x}" cy="232" rx="70" ry="18" fill="#fdfcf8"/>`).join("")}
+ <g transform="translate(170 222)"><ellipse cx="0" cy="-14" rx="52" ry="30" fill="#b8703a"/><ellipse cx="-6" cy="-22" rx="30" ry="12" fill="#d08b4f"/><path d="M40 -10 l24 -10" stroke="#b8703a" stroke-width="12" stroke-linecap="round"/><circle cx="66" cy="-22" r="6" fill="#fdfcf8"/><path d="M-40 -10 l-24 -10" stroke="#b8703a" stroke-width="12" stroke-linecap="round"/><circle cx="-66" cy="-22" r="6" fill="#fdfcf8"/>${[-20,0,20].map((x,k)=>`<path class="smoke" style="animation-delay:${k}s" d="M${x} -48 q-6 -10 0 -20 q6 -10 0 -20" stroke="#fff" stroke-width="4" fill="none" opacity=".6"/>`).join("")}</g>
+ <g transform="translate(430 226)"><path d="M-44 0 Q-44 -56 0 -58 Q44 -56 44 0Z" fill="#4a2a1a"/><path d="M-36 -34 Q-20 -26 -12 -40 Q0 -28 12 -40 Q22 -26 36 -34 Q30 -54 0 -56 Q-30 -54 -36 -34Z" fill="#fdfcf8"/><path d="M-6 -58 l-14 -8 l6 10Z M6 -58 l14 -8 l-6 10Z" fill="#1f5c46"/><circle cy="-60" r="4" fill="#c8243a"/>
+  <path class="flick" d="M-30 -40 Q-26 -80 -14 -62 Q-6 -96 4 -64 Q14 -88 20 -60 Q30 -78 32 -40Z" fill="#5aa9ff" opacity=".75"/></g>
+ <path d="M520 214 L520 196 L530 206 L538 190 L546 206 L554 190 L562 206 L572 196 L572 214Z" fill="#f4b938"/><path d="M40 214 L40 196 L50 206 L58 190 L66 206 L74 190 L82 206 L92 196 L92 214Z" fill="#5ab0ff"/>`,
+aus:()=>`<defs><linearGradient id="ausk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3e8"/><stop offset="1" stop-color="#c4ecff"/></linearGradient></defs><rect width="600" height="300" fill="url(#ausk)"/>
+ <g transform="translate(520 60)"><g class="spin">${Array.from({length:12},(_,k)=>{const a=k*Math.PI/6,c=Math.cos(a),n=Math.sin(a);return `<path d="M${(40*c).toFixed(1)} ${(40*n).toFixed(1)} L${(56*c).toFixed(1)} ${(56*n).toFixed(1)}" stroke="#f4b938" stroke-width="6" stroke-linecap="round"/>`}).join("")}</g><circle r="32" fill="#f4b938"/></g>
+ <g transform="translate(120 176)"><rect x="-90" y="0" width="190" height="14" fill="#d9c7a8"/><path d="M-78 0 C-72-44,-44-70,-20-74 C-34-46,-34-18,-30 0Z" fill="#fff"/><path d="M-30 0 C-20-56,10-86,40-90 C22-56,20-24,26 0Z" fill="#eef4fb"/><path d="M26 0 C34-34,56-52,80-54 C66-34,66-16,70 0Z" fill="#fff"/></g>
+ <rect y="190" width="600" height="50" fill="#1f8fc7"/>
+ <g class="wave"><path d="${"M0 196 "+Array.from({length:12},(_,k)=>`q15 -8 30 0 q15 8 30 0`).join(" ")}" stroke="#bfe9ff" stroke-width="3" fill="none"/><path d="${"M0 214 "+Array.from({length:12},(_,k)=>`q15 -8 30 0 q15 8 30 0`).join(" ")}" stroke="#8fd3f5" stroke-width="3" fill="none"/></g>
+ <rect y="236" width="600" height="64" fill="#f2d49b"/>
+ <g class="bob"><g transform="translate(300 196)"><ellipse cx="0" cy="6" rx="58" ry="8" fill="#f4b938"/><rect x="-12" y="-26" width="10" height="30" fill="#c8243a"/><rect x="2" y="-26" width="10" height="30" fill="#c8243a"/><rect x="-14" y="-62" width="28" height="38" rx="6" fill="#c8243a"/><path d="M-12 -42 Q0 -26 12 -42 V-54 H-12Z" fill="#fff"/><circle cy="-70" r="11" fill="#f2c9a0"/><path d="M-12 -74 Q0 -96 18 -82 L12 -74Z" fill="#c8243a"/><circle cx="20" cy="-82" r="4" fill="#fff"/><path d="M-14 -56 l-20 -14 M14 -56 l20 -14" stroke="#c8243a" stroke-width="7" stroke-linecap="round"/></g></g>
+ <g transform="translate(480 262)"><rect x="-40" y="-14" width="80" height="10" rx="3" fill="#555"/><path d="M-30 -4 L-36 30 M30 -4 L36 30" stroke="#555" stroke-width="4"/>${[-20,0,20].map((x,k)=>`<path d="M${x-6} -16 q6 -6 12 0" stroke="#f08a6a" stroke-width="5" fill="none"/><circle class="smoke" style="animation-delay:${k*.9}s" cx="${x}" cy="-26" r="8" fill="#fff" opacity=".6"/>`).join("")}</g>`,
+ireland:()=>`<rect width="600" height="300" fill="#13284a"/>${[[60,30],[200,50],[330,24],[470,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`).join("")}<circle cx="540" cy="50" r="22" fill="#f4f1d0"/>
+ <path d="M0 200 Q120 150 260 190 T600 170 V300 H0Z" fill="#2f7a4a"/><path d="M0 230 Q160 200 300 226 T600 214 V300 H0Z" fill="#3a9158"/>
+ <rect x="430" y="210" width="170" height="90" fill="#24578a"/><g class="wave"><path d="${"M430 222 "+Array.from({length:6},()=>`q15 -8 30 0 q15 8 30 0`).join(" ")}" stroke="#9fd0f0" stroke-width="3" fill="none"/></g>
+ <g class="bob"><g transform="translate(510 236)"><circle r="11" fill="#f2c9a0"/><path d="M-11 -4 Q0 -24 14 -10Z" fill="#c8243a"/><circle cx="15" cy="-10" r="3.5" fill="#fff"/><path d="M-22 6 q10 -8 22 0 q12 8 22 0" stroke="#fff" stroke-width="3" fill="none"/></g></g>
+ <g transform="translate(110 150)"><rect x="0" y="30" width="200" height="80" fill="#f4f1ea"/><path d="M-12 34 Q100 -26 212 34 L200 40 H0Z" fill="#c9a24e"/><path d="M-12 34 Q100 -16 212 34" stroke="#a9842f" stroke-width="4" fill="none"/><rect x="150" y="-10" width="18" height="34" fill="#9a9a9a"/>
+  <rect x="88" y="60" width="26" height="50" fill="#c8243a"/>${[30,150].map(x=>`<rect x="${x}" y="50" width="30" height="30" fill="#1b2a44"/><rect x="${x}" y="50" width="30" height="30" fill="#f4b938" opacity=".25" class="tw"/><rect x="${x+12}" y="62" width="6" height="16" fill="#fff"/><path class="flick" d="M${x+15} 52 q5 6 0 10 q-5 -4 0 -10Z" fill="#f4b938"/>`).join("")}</g>
+ <text x="170" y="120" font-family="Fredoka" font-size="22" font-weight="700" fill="#f4b938" class="tw">Nollaig Shona!</text>`,
+malta:()=>`<defs><linearGradient id="mtk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a66"/><stop offset="1" stop-color="#d98a5a"/></linearGradient></defs><rect width="600" height="300" fill="url(#mtk)"/>
+ ${[[60,30],[180,20],[300,40],[420,26],[560,34]].map(([x,y],k)=>`<circle class="tw" style="animation-delay:${k*.3}s" cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join("")}
+ <g transform="translate(360 70)"><rect x="-90" y="60" width="180" height="110" fill="#e0b672"/><path d="M-50 60 Q0 -10 50 60Z" fill="#d1a35e"/><rect x="-4" y="-8" width="8" height="20" fill="#d1a35e"/><path d="M-10 -2 h20 M0 -14 v20" stroke="#c7944d" stroke-width="4"/><rect x="-120" y="20" width="34" height="150" fill="#e0b672"/><rect x="86" y="20" width="34" height="150" fill="#e0b672"/><path d="M-124 20 L-103 -6 L-82 20Z M82 20 L103 -6 L124 20Z" fill="#c7944d"/><rect x="-18" y="110" width="36" height="60" rx="18" fill="#5b3a24"/>${[-110,96].map(x=>`<circle class="tw" cx="${x+7}" cy="60" r="6" fill="#f4dc8a"/>`).join("")}</g>
+ <rect y="236" width="600" height="64" fill="#1f6fae"/><g class="wave"><path d="${"M0 244 "+Array.from({length:12},()=>`q15 -6 30 0 q15 6 30 0`).join(" ")}" stroke="#8fd3f5" stroke-width="3" fill="none"/></g>
+ <g class="bob"><g transform="translate(120 238)"><path d="M-60 -10 H60 Q50 14 0 16 Q-50 14 -60 -10Z" fill="#f4b938"/><path d="M-60 -10 H60 L56 -2 H-56Z" fill="#c8243a"/><path d="M-56 -2 H56 L50 6 H-50Z" fill="#3fb37f"/><path d="M60 -10 L72 -30 L66 -10Z" fill="#3a5f91"/><circle cx="-40" cy="2" r="5" fill="#fff"/><circle cx="-40" cy="2" r="2.4" fill="#14243d"/></g></g>
+ <g transform="translate(470 230)">${[0,30,60].map(x=>`<rect x="${x}" y="0" width="22" height="12" rx="3" fill="#8a5a3a"/>${[0,5,10,15].map(d=>`<path d="M${x+4+d} 0 q-2 -14 1 -24" stroke="#f4f0dc" stroke-width="2.4" fill="none"/>`).join("")}`).join("")}</g>`,
+india:()=>`<rect width="600" height="300" fill="#1a1440"/>${[[40,30],[140,60],[260,20],[380,50],[520,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`).join("")}
+ <rect y="250" width="600" height="50" fill="#5a3a2a"/>
+ <g transform="translate(150 110)"><rect x="0" y="40" width="240" height="100" fill="#e88d5a"/><rect x="-10" y="30" width="260" height="14" fill="#c86a3a"/>${[30,110,190].map(x=>`<rect x="${x}" y="70" width="28" height="36" rx="14" fill="#2a1d4a"/>`).join("")}<rect x="104" y="96" width="34" height="44" fill="#6b3a2a"/>
+  ${Array.from({length:9},(_,k)=>`<g transform="translate(${8+k*28} 28)"><path d="M-6 0 Q0 -6 6 0Z" fill="#c8893a"/><path class="flick" style="animation-delay:${k*.11}s" d="M0 -4 q4 -6 0 -12 q-4 6 0 12Z" fill="#f4b938"/></g>`).join("")}</g>
+ ${[[190,150,"#c8243a"],[270,150,"#f4b938"],[350,150,"#3fb37f"]].map(([x,y,c],k)=>`<g transform="translate(${x} ${y-40})"><path d="M0 -40 V0" stroke="#ddd" stroke-width="2"/><g class="sway" style="animation-delay:${k*.4}s">${(()=>{let p="";for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,r=i%2?9:22;p+=(i?"L":"M")+(r*Math.cos(a)).toFixed(1)+" "+(22+r*Math.sin(a)).toFixed(1)}return `<path d="${p}Z" fill="${c}"/><path d="M-6 40 v14 M0 42 v16 M6 40 v14" stroke="${c}" stroke-width="2"/>`})()}</g></g>`).join("")}
+ <g transform="translate(500 250)"><path d="M0 0 q-6 -60 4 -120" stroke="#6b8a3a" stroke-width="10" fill="none"/>${[-50,-10,30,70,110].map(r=>`<path transform="rotate(${r} 4 -120)" d="M4 -120 q30 -10 60 10 q-30 10 -60 -10Z" fill="#3f9a4a"/>`).join("")}${[[-20,-110,"#c8243a"],[24,-100,"#f4b938"],[0,-80,"#5ab0ff"]].map(([x,y,c],k)=>`<circle class="tw" style="animation-delay:${k*.4}s" cx="${x}" cy="${y}" r="6" fill="${c}"/>`).join("")}</g>`,
+nz:()=>`<defs><linearGradient id="nzk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#58b8ea"/><stop offset="1" stop-color="#d4f1ff"/></linearGradient></defs><rect width="600" height="300" fill="url(#nzk)"/>
+ <path d="M0 170 L80 120 L150 160 L240 100 L330 170Z" fill="#7a9cb8"/><path d="M240 100 L262 116 L246 114 L230 120Z" fill="#fff"/>
+ <rect y="170" width="600" height="50" fill="#1f8fc7"/><g class="wave"><path d="${"M0 180 "+Array.from({length:12},()=>`q15 -8 30 0 q15 8 30 0`).join(" ")}" stroke="#bfe9ff" stroke-width="3" fill="none"/></g>
+ <rect y="216" width="600" height="84" fill="#f2d49b"/>
+ <g transform="translate(130 230)"><path d="M0 0 q-6 -40 -30 -70 M0 0 q4 -50 30 -80 M0 0 V-40" stroke="#6b4428" stroke-width="10" fill="none" stroke-linecap="round"/>${[[-40,-80,40],[0,-100,48],[40,-90,40],[-10,-60,36]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#2f6a3a"/>`).join("")}${Array.from({length:22},(_,k)=>`<circle class="tw" style="animation-delay:${(k*.23)%1.3}s" cx="${-70+((k*41)%140)}" cy="${-140+((k*29)%90)}" r="5" fill="#e0283c"/>`).join("")}</g>
+ <g transform="translate(420 236)"><rect x="-70" y="0" width="140" height="10" fill="#8a5a3a"/><rect x="-60" y="10" width="8" height="40" fill="#8a5a3a"/><rect x="52" y="10" width="8" height="40" fill="#8a5a3a"/><ellipse cx="0" cy="-2" rx="50" ry="8" fill="#fdfcf8"/><path d="M-40 -4 Q-40 -38 0 -40 Q40 -38 40 -4Z" fill="#fff8ec"/><path d="M-36 -26 Q0 -44 36 -26" stroke="#fff" stroke-width="10" fill="none"/>${[[-22,-34,"#e0283c"],[0,-38,"#7ac142"],[20,-34,"#e0283c"],[-10,-40,"#7ac142"],[12,-42,"#e0283c"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`).join("")}</g>
+ <g transform="translate(300 260)"><rect x="-30" y="-10" width="60" height="8" rx="3" fill="#555"/><path d="M-24 -2 L-28 30 M24 -2 L28 30" stroke="#555" stroke-width="4"/>${[-12,8].map((x,k)=>`<circle class="smoke" style="animation-delay:${k*1.2}s" cx="${x}" cy="-20" r="8" fill="#fff" opacity=".6"/>`).join("")}</g>`,
+boxing:()=>`<rect width="600" height="300" fill="#a9c7e8"/><rect y="120" width="600" height="180" fill="#3f8f4f"/>${[0,1,2,3,4,5].map(k=>`<rect x="${k*100}" y="120" width="50" height="180" fill="#479a57"/>`).join("")}
+ <rect x="500" y="150" width="8" height="90" fill="#fff"/><rect x="580" y="150" width="8" height="90" fill="#fff"/><rect x="500" y="150" width="88" height="8" fill="#fff"/>
+ <g class="ball"><circle cx="270" cy="240" r="13" fill="#fff"/><path d="M262 236 l8 -6 l8 6 l-3 9 h-10Z" fill="#14243d"/></g>
+ <g transform="translate(40 60)"><rect width="150" height="50" rx="6" fill="#c8243a"/><text class="blink" x="75" y="34" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" font-family="Fredoka">SALE</text></g>
+ ${[[60,250,"#c8243a"],[100,250,"#f4b938"],[80,214,"#5ab0ff"]].map(([x,y,c])=>`<rect x="${x-18}" y="${y-30}" width="36" height="34" fill="${c}"/><rect x="${x-3}" y="${y-30}" width="6" height="34" fill="#fff"/>`).join("")}
+ ${P(220,262,"#3a5f91")}${P(380,262,"#c8243a")}`
+};
+function clipHTML(c){const sc=(SCENES[c.szene]||SCENES.london)();
+  return `<div class="clip"><div class="scr"><svg viewBox="0 0 600 300" role="img" aria-label="${esc(c.titel)}">${sc}</svg></div><div class="cap" id="cap" aria-live="polite"></div>
+  <div class="ctl"><button type="button" id="cpv" aria-label="Zurück">◀</button><button type="button" id="cpp" aria-label="Pause">❚❚</button><button type="button" id="cnx" aria-label="Weiter">▶</button><div class="dots" id="cdots">${c.saetze.map(()=>"<i></i>").join("")}</div></div></div>`}
+function runClip(c){if(!$("#cpv"))return;let k=0,play=true;const my=++clipTok;
+  const show=()=>{const [en,de]=c.saetze[k];$("#cap").innerHTML=`<p>${B(esc(en),esc(de))}</p>`;$("#cdots").querySelectorAll("i").forEach((d,j)=>d.classList.toggle("on",j<=k));$("#cpp").textContent=play?"❚❚":"▶";$("#cpp").setAttribute("aria-label",play?"Pause":"Abspielen")};
+  const step=()=>{clearTimeout(clipT);show();if(!play)return;const t0=Date.now(),me=++stepTok;
+    AU.say(c.saetze[k][0]).then(()=>{if(my!==clipTok||me!==stepTok||!play)return;clipT=setTimeout(()=>{if(my!==clipTok||me!==stepTok||!play)return;if(k<c.saetze.length-1){k++;step()}else{play=false;show()}},Math.max(900,4200-(Date.now()-t0)))})};
+  let stepTok=0;
+  $("#cpv").onclick=()=>{k=Math.max(0,k-1);AU.stop();step()};$("#cnx").onclick=()=>{k=Math.min(c.saetze.length-1,k+1);AU.stop();step()};
+  $("#cpp").onclick=()=>{play=!play;if(play){if(k===c.saetze.length-1)k=0;step()}else{stepTok++;clearTimeout(clipT);AU.stop();show()}};
+  step()}
+function finish(){
+  const s=STAGES[cur],stars=Math.max(1,Math.min(3,Math.ceil(3*(LIVES-errs)/LIVES)));
+  S.done[cur]=Math.max(stars,S.done[cur]||0);save();
+  const c=s.clip;
+  showCard(`<div class="reward"><h2>Station complete!</h2><p class="sub">${"⭐".repeat(stars)} · ${hearts()}</p>
+  <p><span class="letter">${esc(s.L)}</span>${B("You have got a new letter for the secret word!","Du hast einen Buchstaben für das Geheimwort gefunden!")}</p>
+  <span class="date">${esc(c.datum)}</span><h3 style="margin:0 0 6px;font-size:24px">${esc(c.titel)}</h3>${clipHTML(c)}
+  ${(c.videos||[]).length?`<p class="subs"><b>Video on YouTube</b> · Deutsche Untertitel: im Video auf ⚙️ → Untertitel → Automatisch übersetzen → Deutsch.</p>`:""}${(c.videos||[]).map(v=>`<a class="vid" href="${esc(v.url)}" target="_blank" rel="noopener"><span class="pl">▶</span><span><b>${esc(v.titel)}</b><small>${esc(v.info||"")} · YouTube</small></span></a>`).join("")}
+  <div class="foot"><span></span><button class="go gold" id="g">${allDone()?"To the secret word":"Back to the map"}</button></div></div>`);
+  AU.beep("win",()=>runClip(c));$("#g").onclick=()=>{allDone()?finale():close()};
+}
+function finale(){
+  drawMap();if(S.solved)return cert();
+  const letters=shuffle([...WORD]).join(" ");
+  showCard(`<h2>The secret door</h2><p class="sub">${B("Father Christmas has got a present for you. It's behind this door!","Hinter dieser Tür wartet ein Geschenk von Father Christmas.")}</p>
+  <p>Your letters: <b style="font-size:26px;letter-spacing:.1em">${esc(letters)}</b></p><p>${B("Put the letters in the right order. Write the secret word.","Bring die Buchstaben in die richtige Reihenfolge und schreib das Geheimwort.")}<br>💡 Tip: ${B(esc(GW.tipp),esc(GW.de||""))}</p>
+  <form class="inrow" id="f"><input id="inp" autocomplete="off" aria-label="Geheimwort"><button class="go" title="Öffnen">Open</button></form><p class="fb" id="fb" aria-live="polite"></p>
+  <div class="foot"><button class="ghost" style="color:#5a6a82" id="x" title="Zur Karte">Map</button></div>`);
+  $("#x").onclick=close;const inp=$("#inp");
+  $("#f").onsubmit=e=>{e.preventDefault();if(norm(inp.value).trim()===WORD.toLowerCase()){S.solved=true;save();AU.beep("win",()=>AU.say(WORD.toLowerCase()+"! Well done!"));askName()}else{$("#fb").className="fb no";$("#fb").innerHTML=B("The door is closed. Try again!","Die Tür bleibt zu. Nochmal!")}}}
+function askName(){
+  showCard(`<h2>The door is open!</h2><p>${B("For your certificate: What's your name?","Für deine Urkunde: Wie heißt du?")}</p><form class="name" id="f"><input id="inp" value="${esc(S.name)}" autocomplete="off" aria-label="Dein Name"><button class="go" title="Urkunde zeigen">My certificate</button></form>`);
+  $("#f").onsubmit=e=>{e.preventDefault();S.name=$("#inp").value.trim();save();cert()}}
+function cert(){
+  const tot=Object.values(S.done).reduce((a,b)=>a+b,0);
+  showCard(`<div class="cert"><p class="sub">Christmas Journey certificate · Level ${LV.ico} ${esc(LV.name)} (${esc(LV.niveau)})</p><div class="big">Merry Christmas${S.name?", "+esc(S.name):""}!</div>
+  <p>${B(`All ${STAGES.length} stations: ✓ · The secret word: <b>${esc(WORD)}</b>`,`Du hast alle ${STAGES.length} Etappen geschafft und das Geheimwort geknackt.`)}</p><p style="font-size:28px;color:#b07d00;margin:8px 0">⭐ ${tot} / ${STAGES.length*3}</p>
+  <p class="sub">Merry Christmas and a Happy New Year!</p><p class="sub" style="font-size:14px">${B("Take a screenshot for your teacher.","Mach einen Screenshot und zeig ihn deiner Lehrkraft.")}</p>
+  <div class="foot" style="justify-content:center"><button class="go" id="x" title="Zur Karte">Map</button></div></div>`);$("#x").onclick=close}
+
+ov.addEventListener("click",e=>{if(e.target===ov)close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ov.classList.contains("on"))close()});
+$("#reset").onclick=()=>{showCard(`<h2>Start again?</h2><p>${B("All stars and letters of this level are gone then.","Alle Sterne und Buchstaben dieser Stufe werden gelöscht.")}</p><div class="foot"><button class="ghost" style="color:#5a6a82" id="x" title="Abbrechen">No</button><button class="go" id="g" title="Ja, neu starten">Yes, start again</button></div>`);$("#x").onclick=close;$("#g").onclick=()=>{S={name:"",done:{},solved:false};save();close()}};
+function chooseLevel(first){
+  showCard(`<h2>${first?"Welcome!":"Choose your level"}</h2><p class="sub">${B("What's your level?","Welche Schwierigkeitsstufe passt zu dir?")}</p>
+  <div class="opts" style="grid-template-columns:1fr">${D.stufen.map(l=>`<button class="opt lvl" data-id="${esc(l.id)}" title="${esc(l.text)}" style="${LV&&LV.id===l.id&&!first?"border-color:var(--gold)":""}"><b style="font-size:20px">${l.ico} ${esc(l.name)}</b> <span style="color:#5a6a82">· ${esc(l.niveau)}</span><br><span style="font-size:15px;color:#5a6a82">${esc(l.texto||l.text)}</span></button>`).join("")}</div>
+  ${first?"":`<p class="sub" style="margin-top:12px">${B("Every level has got its own stars.","Der Fortschritt wird für jede Stufe getrennt gespeichert.")}</p><div class="foot"><button class="ghost" style="color:#5a6a82" id="x" title="Abbrechen">Back</button></div>`}`);
+  first||($("#x").onclick=close);
+  card.querySelectorAll(".lvl").forEach(b=>b.onclick=()=>{setLevel(b.dataset.id);close();if(allDone())setTimeout(finale,300)})}
+$("#lvl").onclick=()=>chooseLevel(false);
+$("#sndOk").onclick=()=>AU.dismiss();
+$("#sndTest").onclick=()=>{showCard(`<h2>Tonprobe</h2><p class="sub">Für Lehrkräfte: Das Gerät spielt einen Piepton und liest einen Testsatz vor.</p><div class="diag" id="diag"></div><div class="foot"><button class="ghost" style="color:#5a6a82" id="x">Schließen</button><button class="go" id="g">Nochmal testen</button></div>`);$("#x").onclick=close;const run=()=>AU.test($("#diag"));$("#g").onclick=run;run()};
+let saved=null;try{saved=localStorage.getItem("xmas-en5-stufe")}catch(e){}
+setLevel(saved||"elf");drawMap();
+if(!saved)chooseLevel(true);else if(allDone())setTimeout(finale,300);
+/* Vorschau für Lehrkräfte: Adresse mit #clips öffnen → alle Trickfilme ansehen */
+function clipsPreview(){let i=0;const showI=()=>{const s=STAGES[i];showCard(`<div class="reward"><h2>${esc(s.clip.titel)}</h2><p class="sub">Vorschau ${i+1} / ${STAGES.length} · ${esc(s.name)}</p>${clipHTML(s.clip)}<div class="foot"><button class="ghost" style="color:#5a6a82" id="x">Schließen</button><button class="go gold" id="g">${i<STAGES.length-1?"Nächster Clip":"Fertig"}</button></div></div>`);runClip(s.clip);$("#x").onclick=close;$("#g").onclick=()=>{i<STAGES.length-1?(i++,showI()):close()}};showI()}
+if(location.hash==="#clips")setTimeout(clipsPreview,200);addEventListener("hashchange",()=>{if(location.hash==="#clips")clipsPreview()});
+
+/* ---------- snow ---------- */
+const cv=$("#snow"),cx=cv.getContext("2d");let fl=[];
+const rs=()=>{cv.width=innerWidth;cv.height=innerHeight;fl=Array.from({length:Math.min(140,innerWidth/8)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.4+.6,s:Math.random()*.6+.3,w:Math.random()*6}))};
+addEventListener("resize",rs);rs();
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)(function tick(t){cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle="rgba(255,255,255,.85)";
+  for(const f of fl){f.y+=f.s;f.x+=Math.sin(t/1500+f.w)*.3;if(f.y>cv.height){f.y=-4;f.x=Math.random()*cv.width}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  requestAnimationFrame(tick)})(0);
+}
+</script>
+</body>
+</html>
