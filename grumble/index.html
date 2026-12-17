@@ -171,7 +171,7 @@ footer{position:relative;z-index:1;padding:0 max(4vw,16px) 24px;color:#cfe8d6;fo
       <li>Richtig? Punkte unten im Fenster vergeben. Falsch? Das nächste Team darf „klauen“.</li>
       <li><b>Grumble-Alarm!</b> Mr Grumble will Punkte stehlen. Löst das Team die Aufgabe nicht, verliert es 2 Punkte.</li>
       <li><b>Present!</b> schenkt Punkte, bei <b>Act it out!</b> wird pantomimisch geraten, <b>Snowball fight!</b> gibt allen einen Punkt.</li>
-      <li>Türchen <b>24</b> ist das große Finale mit Videoclip, letzter Aufgabe und Siegerehrung. Merry Christmas!</li>
+      <li>Türchen <b>24</b> ist das große Finale: Videoclip „How the Grinch stole Christmas“, Grinch-Quiz, letzte Aufgabe und Siegerehrung. Merry Christmas!</li>
     </ol>
     <p style="margin:0;color:var(--muted)">Tipp: Leertaste zeigt die Lösung, Esc schließt das Fenster. Der Spielstand bleibt in diesem Browser gespeichert.</p>
     <div class="row"><span class="gap"></span><button class="b1" id="closeRules" type="button">Let's go!</button></div>
@@ -184,7 +184,22 @@ footer{position:relative;z-index:1;padding:0 max(4vw,16px) 24px;color:#cfe8d6;fo
 <script>
 {
 // ===== Videoclip für das Finale: YouTube-Link oder Dateiname (z. B. 'finale.mp4') hier eintragen =====
-const VIDEO='';
+const VIDEO='https://www.youtube.com/watch?v=YOpKuQO1FkA';
+const VIDEO_START=59; // Sekunde, ab der das Video startet
+
+// Grinch-Quiz nach dem Video (Fragen vom Arbeitsblatt)
+const GQ=[
+ ['Where do the Whos live?','In Who-ville.'],
+ ['What are the Whos hanging?','Their stockings.'],
+ ['How old is the Grinch? (How long has he hated Christmas?)','53 years.'],
+ ['What is the name of the dog?','Max.'],
+ ['What\'s the girl\'s name?','Cindy-Lou Who.'],
+ ['Why did the girl get out of bed?','She wanted a cup of (cold) water.'],
+ ['Name two of the presents the Grinch took away.','z. B. pop guns, bicycles, roller skates, drums, checkerboards …'],
+ ['How high is Mount Crumpit?','3,000 feet (about 900 metres).'],
+ ['What did the Grinch hear on Christmas morning?','Singing! The Whos were singing – happy and glad.'],
+ ['What happened to the Grinch\'s heart?','It grew three sizes that day.'],
+];
 
 const COLORS=['#c8102e','#1e7b3c','#b8860b','#1f5fa8','#5b2a86','#d2691e'];
 const DOORC=['#c8102e','#1e7b3c','#b8860b','#c8102e','#1e7b3c','#1f5fa8'];
@@ -281,24 +296,33 @@ function startTimer(sec=30,el=$('timer')){stopTimer();let s=sec;el.classList.rem
 function videoHTML(){
  if(!VIDEO)return '<div class="video"><p>🎬 Hier läuft der Videoclip.<br><small>(Der Clip wird noch eingebaut.)</small></p></div>';
  const y=VIDEO.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
- if(y)return `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${y[1]}?rel=0" title="Videoclip" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`;
+ if(y)return `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${y[1]}?rel=0&start=${VIDEO_START||0}" title="Videoclip" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div><p style="margin:0;font-size:14px;color:var(--muted)">Startet das Video nicht? <a href="https://www.youtube.com/watch?v=${y[1]}&t=${VIDEO_START||0}s" target="_blank" rel="noopener">Auf YouTube öffnen</a></p>`;
  return `<div class="video"><video src="${esc(VIDEO)}" controls playsinline></video></div>`;
 }
-function steps(k){return `<div class="steps">${['1 · Video','2 · Final task','3 · Winners'].map((s,i)=>`<span class="${i===k?'on':''}">${s}</span>`).join('')}</div>`}
+function steps(k){return `<div class="steps">${['1 · Video','2 · Grinch quiz','3 · Final task','4 · Winners'].map((s,i)=>`<span class="${i===k?'on':''}">${s}</span>`).join('')}</div>`}
+let gq=0;
 function finStep(k){
  const b=$('fBody');stopTimer();
- if(k===0){b.innerHTML=steps(0)+`<p class="q" style="font-size:clamp(22px,3vw,32px)">Christmas Eve! Who stole Christmas? Watch the clip!</p>${videoHTML()}<div class="row"><span class="gap"></span><button class="b3" type="button" data-close>Schließen</button><button class="b1" type="button" data-step="1">Weiter: Final task ▸</button></div>`}
- if(k===1){b.innerHTML=steps(1)+`<div class="alarm"><svg viewBox="0 0 120 120" aria-hidden="true">${grumble('happy')}</svg><span>Mr Grumble wants to be nice now! Help him with Christmas.</span></div>
+ if(k===0){b.innerHTML=steps(0)+`<p class="q" style="font-size:clamp(22px,3vw,32px)">Christmas Eve! Mr Grumble has a famous cousin … <small>Watch: How the Grinch stole Christmas</small></p>${videoHTML()}<div class="row"><span class="gap"></span><button class="b3" type="button" data-close>Schließen</button><button class="b1" type="button" data-step="1">Weiter: Grinch quiz ▸</button></div>`}
+ if(k===1){gq=gq||0;const [qq,aa]=GQ[gq];
+  b.innerHTML=steps(1)+`<p class="cat" style="--c:#1e7b3c;color:#1e7b3c">Grinch quiz · Question ${gq+1} / ${GQ.length} · 1 point</p>
+  <p class="q">${esc(qq)}</p><p class="sol" id="gSol" hidden>${esc(aa)}</p>
+  <div class="row"><button class="b2" type="button" id="gShow">Lösung zeigen</button><button class="b3" type="button" id="gTimer">30 s Timer</button><span class="timer" id="gTime"></span><span class="gap"></span>
+  ${gq>0?'<button class="b3" type="button" id="gPrev">◂ Zurück</button>':''}${gq<GQ.length-1?'<button class="b1" type="button" id="gNext">Nächste Frage ▸</button>':'<button class="b1" type="button" data-step="2">Weiter: Final task ▸</button>'}</div>
+  <div class="row">${st.teams.slice(0,st.n).map((nm,i)=>`<button class="award" type="button" style="--tc:${COLORS[i]}" data-k="${i}" data-v="1">+1 ${esc(nm)}</button>`).join('')}</div>`;
+  $('gShow').onclick=()=>$('gSol').hidden=false;$('gTimer').onclick=()=>startTimer(30,$('gTime'));
+  if($('gNext'))$('gNext').onclick=()=>{gq++;finStep(1)};if($('gPrev'))$('gPrev').onclick=()=>{gq--;finStep(1)};}
+ if(k===2){b.innerHTML=steps(2)+`<div class="alarm"><svg viewBox="0 0 120 120" aria-hidden="true">${grumble('happy')}</svg><span>The Grinch's heart grew three sizes – and Mr Grumble wants to be nice now, too! Help him with Christmas.</span></div>
   <p class="q">Every team: say 3 sentences about Christmas.<small>Use: I have got … · My friend has got … · We haven't got … · Santa is …</small></p>
   <p class="sol" id="fSol" hidden>z. B.: I have got a red hat. My friend has got a present for me. We haven't got a big tree. Santa is very nice. (1 Punkt pro richtigem Satz, max. 3)</p>
-  <div class="row"><button class="b2" type="button" id="fShow">Beispiel zeigen</button><button class="b3" type="button" id="fTimer">60 s Timer</button><span class="timer" id="fTime"></span><span class="gap"></span><button class="b1" type="button" data-step="2">Siegerehrung ▸</button></div>
+  <div class="row"><button class="b2" type="button" id="fShow">Beispiel zeigen</button><button class="b3" type="button" id="fTimer">60 s Timer</button><span class="timer" id="fTime"></span><span class="gap"></span><button class="b1" type="button" data-step="3">Siegerehrung ▸</button></div>
   <div class="row">${st.teams.slice(0,st.n).map((nm,i)=>`<span style="display:flex;gap:4px;align-items:center"><b style="color:${COLORS[i]}">${esc(nm)}</b>${[1,2,3].map(v=>`<button class="award" type="button" style="--tc:${COLORS[i]};min-height:38px;padding:4px 12px" data-k="${i}" data-v="${v}">+${v}</button>`).join('')}</span>`).join('')}</div>`;
   $('fShow').onclick=()=>$('fSol').hidden=false;$('fTimer').onclick=()=>startTimer(60,$('fTime'));}
- if(k===2){
+ if(k===3){
   const ranked=st.teams.slice(0,st.n).map((nm,i)=>({nm,i,s:st.scores[i]})).sort((a,b)=>b.s-a.s);
   const top=ranked.slice(0,3),order=top.length===3?[top[1],top[0],top[2]]:top.length===2?[top[1],top[0]]:top;
   const hgt=r=>r===top[0]?220:r===top[1]?160:120,medal=r=>r===top[0]?'🥇':r===top[1]?'🥈':'🥉';
-  b.innerHTML=steps(2)+`<p class="q" style="text-align:center">🎄 All 24 presents are back! 🎄<small>Mr Grumble says: „Sorry! Merry Christmas, everyone!“</small></p>
+  b.innerHTML=steps(3)+`<p class="q" style="text-align:center">🎄 All 24 presents are back! 🎄<small>Mr Grumble says: „Sorry! Merry Christmas, everyone!“</small></p>
   <div class="podium">${order.map(r=>`<div style="--tc:${COLORS[r.i]};height:${hgt(r)}px"><em>${medal(r)}</em>${esc(r.nm)}<b>${r.s}</b></div>`).join('')}</div>
   ${ranked.length>3?`<p style="text-align:center;margin:0">${ranked.slice(3).map(r=>`${esc(r.nm)}: ${r.s}`).join(' · ')}</p>`:''}
   <p class="q" style="text-align:center;color:var(--red)">Merry Christmas and Happy Holidays!</p>
@@ -307,7 +331,7 @@ function finStep(k){
 }
 function openFinale(){
  if(!st.open.includes(24)){st.open.push(24);render()}
- $('finale').showModal();finStep(0);
+ gq=0;$('finale').showModal();finStep(0);
 }
 $('fBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.step)finStep(+b.dataset.step);
