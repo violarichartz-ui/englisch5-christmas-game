@@ -179,7 +179,7 @@ footer{position:relative;z-index:1;padding:0 max(4vw,16px) 24px;color:#cfe8d6;fo
       <li><b>Present!</b> schenkt Punkte, bei <b>Act it out!</b> wird pantomimisch geraten, <b>Snowball fight!</b> gibt allen einen Punkt.</li>
       <li>Türchen <b>24</b> ist das große Finale: Videoclip „How the Grinch stole Christmas“, Grinch-Quiz, letzte Aufgabe und Siegerehrung. Merry Christmas!</li>
     </ol>
-    <p style="margin:0;color:var(--muted)">Tipp: Leertaste zeigt die Lösung, Esc schließt das Fenster. Der Spielstand bleibt in diesem Browser gespeichert.</p>
+    <p style="margin:0;color:var(--muted)">Tipp: Leertaste zeigt die Lösung, Esc schließt das Fenster. Der Spielstand bleibt in diesem Browser gespeichert. „Neues Spiel“ zieht neue Fragen aus einem großen Pool, bereits gespielte Fragen kommen erst wieder, wenn alle einmal dran waren.</p>
     <div class="row"><span class="gap"></span><button class="b1" id="closeRules" type="button">Let's go!</button></div>
   </div>
 </dialog>
@@ -210,38 +210,107 @@ const GQ=[
 const COLORS=['#c8102e','#1e7b3c','#b8860b','#1f5fa8','#5b2a86','#d2691e','#0f7c8c','#b0306a'];
 const DOORC=['#c8102e','#1e7b3c','#b8860b','#c8102e','#1e7b3c','#1f5fa8'];
 // sp: 1 = Geschenk/Bonus, 2 = alle Teams, 3 = Grumble-Alarm
-const T=[
- {c:'Vocabulary',q:'What\'s „Radiergummi“ in English?',s:'a rubber',p:1},
- {c:'a or an?',q:'Santa has got ___ elf, ___ present and ___ orange pencil.',s:'an elf · a present · an orange pencil',p:2},
- {c:'Plural',q:'one present – five ___<br>one box – two ___',s:'presents · boxes',p:2},
- {c:'have got / has got',q:'Santa ___ got nine reindeer.',s:'has (Santa has got nine reindeer.)',p:1},
- {c:'to be',q:'The elves ___ very busy today.',s:'are',p:1},
- {c:'Present!',q:'🎁 A present from Santa: your team gets 2 points right now!',s:'Merry Christmas! +2',p:2,sp:1},
- {c:'Vocabulary',q:'What\'s „Federmäppchen“ in English?',s:'a pencil case',p:1},
- {c:'Short answers',q:'Have you got a Christmas tree?<br>– Yes, ___.',s:'Yes, I have.',p:1},
- {c:'Grumble-Alarm!',q:'Has Mr Grumble got a friend?<br>– No, ___.',s:'No, he hasn\'t.',p:2,sp:3},
- {c:'Negative',q:'Make it negative:<small>Rudolph has got a blue nose.</small>',s:'Rudolph hasn\'t got a blue nose.',p:2},
- {c:'Vocabulary',q:'What\'s „Wörterbuch“ in English?',s:'a dictionary',p:1},
- {c:'Act it out!',q:'One person acts out a word from Unit 1 or 2 (z. B. ruler, schoolbag, sweets, lunch, uniform, rubber …). The team guesses in English – with a or an!',s:'Richtig geraten: +2',p:2,sp:1},
- {c:'Questions',q:'Make a question:<small>Tom has got a lucky charm.</small>',s:'Has Tom got a lucky charm?',p:2},
- {c:'Personal pronouns',q:'Sophie and I are friends. ___ are in the cafeteria.',s:'We',p:1},
- {c:'Find the mistakes!',q:'Find two mistakes:<small>„Santa have got a red hats.“</small>',s:'Santa has got a red hat.',p:2},
- {c:'Snowball fight!',q:'❄️ Snowball fight! ALL teams get 1 point.',s:'+1 for every team',p:1,sp:2},
- {c:'to be: negative',q:'I ___ tired. I\'m happy! (not)',s:'I\'m not / I am not tired.',p:1},
- {c:'Odd one out',q:'Which word doesn\'t fit?<small>pen – ruler – sweets – pencil</small>',s:'sweets (the others are things in your pencil case)',p:1},
- {c:'Grumble-Alarm!',q:'Say it in English:<small>„Mr Grumble hat kein Geschenk.“</small>',s:'Mr Grumble hasn\'t got a present.',p:2,sp:3},
- {c:'Short answers',q:'Are the elves in the shop?<br>– No, ___.',s:'No, they aren\'t.',p:1},
- {c:'Vocabulary',q:'What are „Regel“ and „Geld“ in English?',s:'rule · money',p:2},
- {c:'have got: questions',q:'___ your friends got a dog?<br>– Yes, they ___.',s:'Have · have',p:2},
- {c:'Spelling bee',q:'Spell the word letter by letter – in English:<small>dictionary</small>',s:'D – I – C – T – I – O – N – A – R – Y',p:2},
- {c:'The Big Finale',q:'',s:'',p:3,fin:1},
-];
+// ===== Fragenpool: bei jedem neuen Spiel werden neue Fragen gezogen =====
+const POOL={
+ vocab:{c:'Vocabulary',p:1,q:[
+  ['What\'s „Radiergummi“ in English?','a rubber'],['What\'s „Federmäppchen“ in English?','a pencil case'],['What\'s „Wörterbuch“ in English?','a dictionary'],
+  ['What\'s „Lineal“ in English?','a ruler'],['What\'s „Heft“ in English?','an exercise book'],['What\'s „Glücksbringer“ in English?','a lucky charm'],
+  ['What\'s „Schultasche“ in English?','a schoolbag'],['What\'s „Bleistift“ in English?','a pencil'],['What are „Regel“ and „Geld“ in English?','rule · money',2],
+  ['What are „Süßigkeiten“ and „kaufen“ in English?','sweets · (to) buy',2],['What\'s „Mittagessen“ in English?','lunch'],['What\'s „Geschäft, Laden“ in English?','a shop'],
+  ['What\'s „Schuluniform“ in English?','a (school) uniform'],['What\'s „Klassenzimmer“ in English?','a classroom'],['What\'s „Kantine, Mensa“ in English?','a cafeteria'],
+  ['What\'s „Computerraum“ in English?','a computer room'],['What\'s „Füller, Kuli“ in English?','a pen'],['Name 4 colours in English.','z. B. red, green, blue, yellow, pink, orange, black, white …',2],
+  ['Count from 11 to 15 in English.','eleven, twelve, thirteen, fourteen, fifteen',2],['What\'s „Lehrer/Lehrerin“ in English?','a teacher'],['What\'s „Freund/Freundin“ in English?','a friend'],
+  ['What\'s „Englischbuch“ in English?','an English book'],['What\'s „Klassenkamerad/in“ in English?','a classmate']]},
+ aan:{c:'a or an?',p:2,q:[
+  ['Santa has got ___ elf, ___ present and ___ orange pencil.','an elf · a present · an orange pencil'],['I\'ve got ___ apple, ___ ruler and ___ exercise book.','an apple · a ruler · an exercise book'],
+  ['Mr Grumble has got ___ old sack and ___ red hat.','an old sack · a red hat'],['Is that ___ English book or ___ dictionary?','an English book · a dictionary'],
+  ['There\'s ___ angel and ___ star on the tree.','an angel · a star'],['She\'s got ___ umbrella and ___ uniform.','an umbrella · a uniform (yu-, gesprochen wie „ju“!)'],
+  ['I want ___ ice cream and ___ orange.','an ice cream · an orange'],['He\'s ___ elf. He\'s got ___ hat.','an elf · a hat']]},
+ plural:{c:'Plural',p:2,q:[
+  ['one present – five ___<br>one box – two ___','presents · boxes'],['one star – ten ___<br>one family – two ___','stars · families'],['one mouse – three ___<br>one child – four ___','mice · children'],
+  ['one man – two ___<br>one woman – two ___','men · women'],['one hobby – two ___<br>one boy – two ___','hobbies · boys'],['one church – two ___<br>one candle – six ___','churches · candles'],
+  ['one dictionary – two ___<br>one pencil case – two ___','dictionaries · pencil cases'],['one city – three ___<br>one bus – two ___','cities · buses'],['one person – five ___<br>one tree – two ___','people · trees']]},
+ have:{c:'have got / has got',p:1,q:[
+  ['Santa ___ got nine reindeer.','has (Santa has got nine reindeer.)'],['The elves ___ got a big workshop.','have'],['I ___ got a lucky charm in my schoolbag.','have'],
+  ['Mr Grumble ___ got a sack full of presents.','has'],['We ___ got a Christmas tree at home.','have'],['My sister ___ got a new pencil case.','has'],
+  ['Rudolph ___ got a red nose.','has'],['You ___ got a nice uniform!','have']]},
+ be:{c:'to be',p:1,q:[
+  ['The elves ___ very busy today.','are'],['I ___ in Year 5.','am (I\'m in Year 5.)'],['Mr Grumble ___ very grumpy.','is'],['The presents ___ under the tree.','are'],
+  ['We ___ friends.','are'],['It ___ cold in December.','is'],['You ___ my best friend!','are'],['Santa and Rudolph ___ on the roof.','are']]},
+ short:{c:'Short answers',p:1,q:[
+  ['Have you got a Christmas tree?<br>– Yes, ___.','Yes, I have.'],['Are the elves in the shop?<br>– No, ___.','No, they aren\'t.'],['Has Santa got a red hat?<br>– Yes, ___.','Yes, he has.'],
+  ['Is Mr Grumble nice?<br>– No, ___.','No, he isn\'t.'],['Are you eleven?<br>– Yes, ___.','Yes, I am.'],['Have your friends got a dog?<br>– No, ___.','No, they haven\'t.'],
+  ['Is it cold today?<br>– Yes, ___.','Yes, it is.'],['Has your teacher got a dictionary?<br>– Yes, ___.','Yes, she has. / Yes, he has.'],['Are we in the classroom?<br>– Yes, ___.','Yes, we are.']]},
+ alarm:{c:'Grumble-Alarm!',p:2,sp:3,q:[
+  ['Has Mr Grumble got a friend?<br>– No, ___.','No, he hasn\'t.'],['Say it in English:<small>„Mr Grumble hat kein Geschenk.“</small>','Mr Grumble hasn\'t got a present.'],
+  ['Say it in English:<small>„Wir sind nicht müde.“</small>','We aren\'t tired. / We\'re not tired.'],['Say it in English:<small>„Hast du ein Wörterbuch?“</small>','Have you got a dictionary?'],
+  ['Say it in English:<small>„Sie hat zwei Brüder.“</small>','She has got two brothers.'],['Make a question:<small>Mr Grumble is in the shop.</small>','Is Mr Grumble in the shop?'],
+  ['Say it in English:<small>„Die Geschenke sind nicht unter dem Baum.“</small>','The presents aren\'t under the tree.'],['Say it in English:<small>„Ich habe kein Lineal.“</small>','I haven\'t got a ruler.']]},
+ neg:{c:'Negative',p:2,q:[
+  ['Make it negative:<small>Rudolph has got a blue nose.</small>','Rudolph hasn\'t got a blue nose.'],['Make it negative:<small>I have got a sister.</small>','I haven\'t got a sister.'],
+  ['Make it negative:<small>The elves are tired.</small>','The elves aren\'t tired.'],['Make it negative:<small>Mr Grumble is happy.</small>','Mr Grumble isn\'t happy.'],
+  ['Make it negative:<small>We have got sweets.</small>','We haven\'t got sweets.'],['Make it negative:<small>I am in the cafeteria.</small>','I\'m not in the cafeteria.'],
+  ['Make it negative:<small>My friends are from London.</small>','My friends aren\'t from London.']]},
+ question:{c:'Questions',p:2,q:[
+  ['Make a question:<small>Tom has got a lucky charm.</small>','Has Tom got a lucky charm?'],['Make a question:<small>The presents are in the sack.</small>','Are the presents in the sack?'],
+  ['Make a question:<small>You have got a pencil case.</small>','Have you got a pencil case?'],['Make a question:<small>Santa is in the shop.</small>','Is Santa in the shop?'],
+  ['Make a question:<small>They have got a dog.</small>','Have they got a dog?'],['Make a question:<small>Holly is eleven.</small>','Is Holly eleven?'],['Ask your neighbour: Where …? (be)<small>Frag, wo sein/ihr Federmäppchen ist.</small>','Where is your pencil case?']]},
+ pron:{c:'Personal pronouns',p:1,q:[
+  ['Sophie and I are friends. ___ are in the cafeteria.','We'],['Look at Rudolph! ___ has got a red nose.','He'],['Look at the tree! ___ is very big.','It'],
+  ['The elves are busy. ___ have got a lot of work.','They'],['My grandma is nice. ___ has got a cat.','She'],['Tom and you are in Year 5. ___ are eleven.','You'],['The present is for me! ___ is from Santa.','It']]},
+ mistake:{c:'Find the mistakes!',p:2,q:[
+  ['Find two mistakes:<small>„Santa have got a red hats.“</small>','Santa has got a red hat.'],['Find two mistakes:<small>„I has got a apple.“</small>','I have got an apple.'],
+  ['Find two mistakes:<small>„The elfs is busy.“</small>','The elves are busy.'],['Find two mistakes:<small>„She have got two pencil.“</small>','She has got two pencils.'],
+  ['Find two mistakes:<small>„We is in a classroom with three childs.“</small>','We are in a classroom with three children.'],['Find two mistakes:<small>„Mr Grumble are a elf.“</small>','Mr Grumble is an elf.']]},
+ odd:{c:'Odd one out',p:1,q:[
+  ['Which word doesn\'t fit?<small>pen – ruler – sweets – pencil</small>','sweets (the others are things in your pencil case)'],['Which word doesn\'t fit?<small>red – pink – tutor – green</small>','tutor (the others are colours)'],
+  ['Which word doesn\'t fit?<small>classroom – sweets – computer room – cafeteria</small>','sweets (the others are rooms at school)'],['Which word doesn\'t fit?<small>brother – sister – ruler – mum</small>','ruler (the others are family)'],
+  ['Which word doesn\'t fit?<small>twelve – blue – nine – twenty</small>','blue (the others are numbers)'],['Which word doesn\'t fit?<small>am – is – are – has</small>','has (the others are forms of „be“)'],
+  ['Which word doesn\'t fit?<small>rubber – dictionary – exercise book – lunch</small>','lunch (the others are school things)']]},
+ spell:{c:'Spelling bee',p:2,q:[
+  ['Spell the word letter by letter – in English:<small>dictionary</small>','D – I – C – T – I – O – N – A – R – Y'],['Spell the word letter by letter – in English:<small>uniform</small>','U – N – I – F – O – R – M'],
+  ['Spell the word letter by letter – in English:<small>rubber</small>','R – U – B – B – E – R'],['Spell the word letter by letter – in English:<small>Christmas</small>','C – H – R – I – S – T – M – A – S'],
+  ['Spell the word letter by letter – in English:<small>schoolbag</small>','S – C – H – O – O – L – B – A – G'],['Spell the word letter by letter – in English:<small>yellow</small>','Y – E – L – L – O – W'],
+  ['Spell your teacher\'s name letter by letter – in English!','Die Lehrkraft prüft.']]},
+ haveq:{c:'have got: questions',p:2,q:[
+  ['___ your friends got a dog?<br>– Yes, they ___.','Have · have'],['___ Santa got a sleigh?<br>– Yes, he ___.','Has · has'],['___ you got a lucky charm?<br>– No, I ___.','Have · haven\'t'],
+  ['___ Mr Grumble got a present for you?<br>– No, he ___.','Has · hasn\'t'],['___ we got English today?<br>– Yes, we ___.','Have · have'],['___ your sister got a pencil case?<br>– Yes, she ___.','Has · has']]},
+};
+const FIXED={
+ 6:{c:'Present!',q:'🎁 A present from Santa: your team gets 2 points right now!',s:'Merry Christmas! +2',p:2,sp:1},
+ 12:{c:'Act it out!',q:'One person acts out a word from Unit 1 or 2 (z. B. ruler, schoolbag, sweets, lunch, uniform, rubber …). The team guesses in English – with a or an!',s:'Richtig geraten: +2',p:2,sp:1},
+ 16:{c:'Snowball fight!',q:'❄️ Snowball fight! ALL teams get 1 point.',s:'+1 for every team',p:1,sp:2},
+ 24:{c:'The Big Finale',q:'',s:'',p:3,fin:1},
+};
+const SLOT={1:'vocab',2:'aan',3:'plural',4:'have',5:'be',7:'vocab',8:'short',9:'alarm',10:'neg',11:'vocab',13:'question',14:'pron',15:'mistake',17:'neg',18:'odd',19:'alarm',20:'short',21:'vocab',22:'haveq',23:'spell'};
+const USEDKEY='adv-en5-grumble-used';
+function drawSet(){
+ let used={};try{used=JSON.parse(localStorage.getItem(USEDKEY)||'{}')}catch(e){}
+ const set={},taken={};
+ for(const [n,type] of Object.entries(SLOT)){
+  const N=POOL[type].q.length;taken[type]=taken[type]||[];
+  let u=(used[type]||[]).filter(i=>i<N);
+  let free=[...Array(N).keys()].filter(i=>!u.includes(i)&&!taken[type].includes(i));
+  if(!free.length){u=[];free=[...Array(N).keys()].filter(i=>!taken[type].includes(i))}
+  const pick=free[Math.floor(Math.random()*free.length)];
+  set[n]=pick;taken[type].push(pick);u.push(pick);used[type]=u;
+ }
+ try{localStorage.setItem(USEDKEY,JSON.stringify(used))}catch(e){}
+ return set;
+}
+let T=[];
+function buildT(){
+ T=[...Array(24)].map((_,k)=>{const n=k+1;if(FIXED[n])return FIXED[n];
+  const P=POOL[SLOT[n]],it=P.q[st.set[n]]||P.q[0];return {c:P.c,q:it[0],s:it[1],p:it[2]||P.p,sp:P.sp}});
+}
+
 const ORDER=[13,7,21,2,18,10,4,23,15,1,9,20,6,16,11,24,3,19,12,22,8,5,17,14];
 const DEF={teams:['Rudolph','Snowflakes','Gingerbread','Jingle Bells','Candy Canes','Stars','Snowmen','Elves'],scores:[0,0,0,0,0,0,0,0],active:[true,true,true,true,false,false,false,false],open:[],turn:0};
 const ACT=()=>st.teams.map((nm,i)=>({nm,i})).filter(t=>st.active[t.i]);
 const KEY='adv-en5-grumble';
 let st;
-const load=()=>{st=structuredClone(DEF);try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){st=Object.assign(structuredClone(DEF),s);for(const k of ['teams','scores','active'])while(st[k].length<8)st[k].push(DEF[k][st[k].length]);if(typeof s.n==='number'&&!s.active)st.active=DEF.active.map((_,i)=>i<s.n);delete st.n}}catch(e){}};
+const load=()=>{st=structuredClone(DEF);try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){st=Object.assign(structuredClone(DEF),s);for(const k of ['teams','scores','active'])while(st[k].length<8)st[k].push(DEF[k][st[k].length]);if(typeof s.n==='number'&&!s.active)st.active=DEF.active.map((_,i)=>i<s.n);delete st.n}}catch(e){}
+ if(!st.set||Object.keys(st.set).length<Object.keys(SLOT).length)st.set=drawSet();buildT()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -337,7 +406,7 @@ function finStep(k){
 }
 function openFinale(){
  if(!st.open.includes(24)){st.open.push(24);render()}
- gq=0;$('finale').showModal();finStep(0);
+ gq=0;for(let i=GQ.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[GQ[i],GQ[j]]=[GQ[j],GQ[i]]}$('finale').showModal();finStep(0);
 }
 $('fBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.step)finStep(+b.dataset.step);
@@ -363,7 +432,7 @@ $('awardRow').addEventListener('click',e=>{const b=e.target.closest('button');if
 document.addEventListener('keydown',e=>{if($('dlg').open&&e.code==='Space'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('dSol').hidden=false}});
 $('rulesBtn').addEventListener('click',()=>$('rules').showModal());
 $('closeRules').addEventListener('click',()=>$('rules').close());
-$('resetBtn').addEventListener('click',()=>{if(!confirm('Neues Spiel starten? Punkte und offene Türchen werden zurückgesetzt.'))return;const names=st.teams,act=st.active;st=structuredClone(DEF);st.teams=names;st.active=act;render()});
+$('resetBtn').addEventListener('click',()=>{if(!confirm('Neues Spiel mit neuen Fragen starten? Punkte und offene Türchen werden zurückgesetzt.'))return;const names=st.teams,act=st.active;st=structuredClone(DEF);st.teams=names;st.active=act;st.set=drawSet();buildT();render()});
 
 // Schnee
 const sc=$('snow'),sx=sc.getContext('2d');let flakes=[];
