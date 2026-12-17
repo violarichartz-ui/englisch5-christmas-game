@@ -66,6 +66,12 @@ aside h2{font-size:34px;color:var(--gold)}
 .nteams{display:flex;gap:6px;align-items:center;font-size:14px;color:#e8f5e9}
 .nteams button{min-height:34px;padding:2px 12px;background:rgba(255,255,255,.14);color:#fff}
 .nteams button[aria-pressed=true]{background:var(--gold);color:#3b2400;font-weight:900}
+.team .on{min-height:30px;width:30px;padding:0;border-radius:50%;background:var(--tc);color:#fff;font-weight:900;font-size:15px}
+.team.off{opacity:.45;padding:4px 12px}
+.team.off .on{background:#bbb}
+.team.off .score{visibility:hidden}
+.teamlist{display:grid;gap:8px}
+.teamlist .team{margin:0}
 .hint{font-size:14px;color:#e8f5e9;margin:0}
 
 dialog{border:0;border-radius:24px;padding:0;width:min(900px,94vw);max-height:94vh;background:var(--cream);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.55)}
@@ -132,10 +138,10 @@ footer{position:relative;z-index:1;padding:0 max(4vw,16px) 24px;color:#cfe8d6;fo
   </section>
   <aside aria-label="Teams">
     <h2>Teams</h2>
-    <div class="nteams">Anzahl: <button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button></div>
-    <div id="teams"></div>
+    <div class="nteams">Gruppen: <button type="button" id="allOn">alle an</button><button type="button" id="allOff">alle aus</button></div>
+    <div id="teams" class="teamlist"></div>
     <div class="turnbar"><button id="nextTeam" type="button">Nächstes Team ▸</button></div>
-    <p class="hint">Das gold umrandete Team ist dran. Teamnamen kann man antippen und ändern.</p>
+    <p class="hint">Das gold umrandete Team ist dran. Mit dem runden Knopf links schaltest du eine Gruppe an oder aus (z. B. eine Gruppe pro Bankreihe). Namen kann man antippen und ändern.</p>
   </aside>
 </main>
 
@@ -166,7 +172,7 @@ footer{position:relative;z-index:1;padding:0 max(4vw,16px) 24px;color:#cfe8d6;fo
   <div class="mh" style="--c:#1e7b3c"><h2 id="rTitle">Spielregeln</h2></div>
   <div class="mb" style="font-size:18px">
     <ol style="margin:0;padding-left:1.2em;display:grid;gap:8px">
-      <li>Die Klasse spielt in 2–6 Teams. Das gold umrandete Team ist dran und wählt eine Zahl von 1 bis 23.</li>
+      <li>Die Klasse spielt in bis zu 8 Gruppen (z. B. eine pro Bankreihe), die man einzeln an- und ausschalten kann. Das gold umrandete Team ist dran und wählt eine Zahl von 1 bis 23.</li>
       <li>Die Lehrkraft öffnet das Türchen. Das Team hat 30 Sekunden (Timer) und antwortet auf Englisch.</li>
       <li>Richtig? Punkte unten im Fenster vergeben. Falsch? Das nächste Team darf „klauen“.</li>
       <li><b>Grumble-Alarm!</b> Mr Grumble will Punkte stehlen. Löst das Team die Aufgabe nicht, verliert es 2 Punkte.</li>
@@ -201,7 +207,7 @@ const GQ=[
  ['What happened to the Grinch\'s heart?','It grew three sizes that day.'],
 ];
 
-const COLORS=['#c8102e','#1e7b3c','#b8860b','#1f5fa8','#5b2a86','#d2691e'];
+const COLORS=['#c8102e','#1e7b3c','#b8860b','#1f5fa8','#5b2a86','#d2691e','#0f7c8c','#b0306a'];
 const DOORC=['#c8102e','#1e7b3c','#b8860b','#c8102e','#1e7b3c','#1f5fa8'];
 // sp: 1 = Geschenk/Bonus, 2 = alle Teams, 3 = Grumble-Alarm
 const T=[
@@ -231,10 +237,11 @@ const T=[
  {c:'The Big Finale',q:'',s:'',p:3,fin:1},
 ];
 const ORDER=[13,7,21,2,18,10,4,23,15,1,9,20,6,16,11,24,3,19,12,22,8,5,17,14];
-const DEF={teams:['Rudolph','Snowflakes','Gingerbread','Jingle Bells','Candy Canes','Stars'],scores:[0,0,0,0,0,0],open:[],turn:0,n:4};
+const DEF={teams:['Rudolph','Snowflakes','Gingerbread','Jingle Bells','Candy Canes','Stars','Snowmen','Elves'],scores:[0,0,0,0,0,0,0,0],active:[true,true,true,true,false,false,false,false],open:[],turn:0};
+const ACT=()=>st.teams.map((nm,i)=>({nm,i})).filter(t=>st.active[t.i]);
 const KEY='adv-en5-grumble';
 let st;
-const load=()=>{st=structuredClone(DEF);try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(structuredClone(DEF),s)}catch(e){}};
+const load=()=>{st=structuredClone(DEF);try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){st=Object.assign(structuredClone(DEF),s);for(const k of ['teams','scores','active'])while(st[k].length<8)st[k].push(DEF[k][st[k].length]);if(typeof s.n==='number'&&!s.active)st.active=DEF.active.map((_,i)=>i<s.n);delete st.n}}catch(e){}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -262,12 +269,11 @@ function renderGrid(){
  const k=st.open.length;$('sackTxt').textContent=`🎁 ${k} / 24 presents back`;$('meter').style.width=(k/24*100)+'%';
 }
 function renderTeams(){
- $('teams').innerHTML=st.teams.slice(0,st.n).map((nm,i)=>`<div class="team${i===st.turn?' turn':''}" style="--tc:${COLORS[i]}">
-  <span class="dot">${i+1}</span><input id="tn${i}" value="${esc(nm)}" aria-label="Teamname ${i+1}">
-  <span class="score"><button type="button" data-d="-1" data-t="${i}" aria-label="Minus">−</button><b>${st.scores[i]}</b><button type="button" data-d="1" data-t="${i}" aria-label="Plus">+</button></span></div>`).join('');
- document.querySelectorAll('.nteams button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===st.n));
+ $('teams').innerHTML=st.teams.map((nm,i)=>{const on=st.active[i];return `<div class="team${on&&i===st.turn?' turn':''}${on?'':' off'}" style="--tc:${COLORS[i]}">
+  <button type="button" class="on" data-tog="${i}" aria-pressed="${on}" aria-label="Gruppe ${i+1} ${on?'ausschalten':'anschalten'}" title="${on?'Gruppe ausschalten':'Gruppe anschalten'}">${i+1}</button><input id="tn${i}" value="${esc(nm)}" aria-label="Teamname ${i+1}">
+  <span class="score"><button type="button" data-d="-1" data-t="${i}" aria-label="Minus">−</button><b>${st.scores[i]}</b><button type="button" data-d="1" data-t="${i}" aria-label="Plus">+</button></span></div>`}).join('');
 }
-function render(){renderGrid();renderTeams();save()}
+function render(){fixTurn();renderGrid();renderTeams();save()}
 
 let cur=null,tmr=null;
 function openDoor(n){
@@ -280,10 +286,10 @@ function openDoor(n){
  $('dAlarm').innerHTML=t.sp===3?`<div class="alarm"><svg viewBox="0 0 120 120" aria-hidden="true">${grumble('grumpy')}</svg><span>Mr Grumble wants to steal your points! Richtig: +${t.p} Punkte. Falsch: Mr Grumble klaut 2 Punkte.</span></div>`:'';
  $('dQ').innerHTML=t.q;
  $('dSol').textContent=t.s;$('dSol').hidden=true;
- const teams=st.teams.slice(0,st.n);
+ const teams=ACT();
  $('awardRow').innerHTML=t.sp===2?`<button class="award" type="button" style="--tc:#1e7b3c" data-all="1">+${t.p} für alle Teams</button>`:
-   teams.map((nm,k)=>`<button class="award" type="button" style="--tc:${COLORS[k]}" data-k="${k}" data-v="${t.p}">+${t.p} ${esc(nm)}</button>`).join('')+
-   (t.sp===3?teams.map((nm,k)=>`<button class="award minus" type="button" data-k="${k}" data-v="-2">−2 ${esc(nm)}</button>`).join(''):'');
+   teams.map(({nm,i:k})=>`<button class="award" type="button" style="--tc:${COLORS[k]}" data-k="${k}" data-v="${t.p}">+${t.p} ${esc(nm)}</button>`).join('')+
+   (t.sp===3?teams.map(({nm,i:k})=>`<button class="award minus" type="button" data-k="${k}" data-v="-2">−2 ${esc(nm)}</button>`).join(''):'');
  stopTimer();$('timer').textContent='';
  if(!st.open.includes(n)){st.open.push(n);render()}
  $('dlg').showModal();
@@ -309,17 +315,17 @@ function finStep(k){
   <p class="q">${esc(qq)}</p><p class="sol" id="gSol" hidden>${esc(aa)}</p>
   <div class="row"><button class="b2" type="button" id="gShow">Lösung zeigen</button><button class="b3" type="button" id="gTimer">30 s Timer</button><span class="timer" id="gTime"></span><span class="gap"></span>
   ${gq>0?'<button class="b3" type="button" id="gPrev">◂ Zurück</button>':''}${gq<GQ.length-1?'<button class="b1" type="button" id="gNext">Nächste Frage ▸</button>':'<button class="b1" type="button" data-step="2">Weiter: Final task ▸</button>'}</div>
-  <div class="row">${st.teams.slice(0,st.n).map((nm,i)=>`<button class="award" type="button" style="--tc:${COLORS[i]}" data-k="${i}" data-v="1">+1 ${esc(nm)}</button>`).join('')}</div>`;
+  <div class="row">${ACT().map(({nm,i})=>`<button class="award" type="button" style="--tc:${COLORS[i]}" data-k="${i}" data-v="1">+1 ${esc(nm)}</button>`).join('')}</div>`;
   $('gShow').onclick=()=>$('gSol').hidden=false;$('gTimer').onclick=()=>startTimer(30,$('gTime'));
   if($('gNext'))$('gNext').onclick=()=>{gq++;finStep(1)};if($('gPrev'))$('gPrev').onclick=()=>{gq--;finStep(1)};}
  if(k===2){b.innerHTML=steps(2)+`<div class="alarm"><svg viewBox="0 0 120 120" aria-hidden="true">${grumble('happy')}</svg><span>The Grinch's heart grew three sizes – and Mr Grumble wants to be nice now, too! Help him with Christmas.</span></div>
   <p class="q">Every team: say 3 sentences about Christmas.<small>Use: I have got … · My friend has got … · We haven't got … · Santa is …</small></p>
   <p class="sol" id="fSol" hidden>z. B.: I have got a red hat. My friend has got a present for me. We haven't got a big tree. Santa is very nice. (1 Punkt pro richtigem Satz, max. 3)</p>
   <div class="row"><button class="b2" type="button" id="fShow">Beispiel zeigen</button><button class="b3" type="button" id="fTimer">60 s Timer</button><span class="timer" id="fTime"></span><span class="gap"></span><button class="b1" type="button" data-step="3">Siegerehrung ▸</button></div>
-  <div class="row">${st.teams.slice(0,st.n).map((nm,i)=>`<span style="display:flex;gap:4px;align-items:center"><b style="color:${COLORS[i]}">${esc(nm)}</b>${[1,2,3].map(v=>`<button class="award" type="button" style="--tc:${COLORS[i]};min-height:38px;padding:4px 12px" data-k="${i}" data-v="${v}">+${v}</button>`).join('')}</span>`).join('')}</div>`;
+  <div class="row">${ACT().map(({nm,i})=>`<span style="display:flex;gap:4px;align-items:center"><b style="color:${COLORS[i]}">${esc(nm)}</b>${[1,2,3].map(v=>`<button class="award" type="button" style="--tc:${COLORS[i]};min-height:38px;padding:4px 12px" data-k="${i}" data-v="${v}">+${v}</button>`).join('')}</span>`).join('')}</div>`;
   $('fShow').onclick=()=>$('fSol').hidden=false;$('fTimer').onclick=()=>startTimer(60,$('fTime'));}
  if(k===3){
-  const ranked=st.teams.slice(0,st.n).map((nm,i)=>({nm,i,s:st.scores[i]})).sort((a,b)=>b.s-a.s);
+  const ranked=ACT().map(({nm,i})=>({nm,i,s:st.scores[i]})).sort((a,b)=>b.s-a.s);
   const top=ranked.slice(0,3),order=top.length===3?[top[1],top[0],top[2]]:top.length===2?[top[1],top[0]]:top;
   const hgt=r=>r===top[0]?220:r===top[1]?160:120,medal=r=>r===top[0]?'🥇':r===top[1]?'🥈':'🥉';
   b.innerHTML=steps(3)+`<p class="q" style="text-align:center">🎄 All 24 presents are back! 🎄<small>Mr Grumble says: „Sorry! Merry Christmas, everyone!“</small></p>
@@ -340,22 +346,24 @@ $('fBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('finale').addEventListener('close',()=>{stopTimer();$('fBody').innerHTML=''});
 
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.door');if(b)openDoor(+b.dataset.n)});
-$('teams').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const k=+b.dataset.t;st.scores[k]+= +b.dataset.d;render()});
+$('teams').addEventListener('click',e=>{const g=e.target.closest('button[data-tog]');if(g){const k=+g.dataset.tog;st.active[k]=!st.active[k];render();return}const b=e.target.closest('button[data-d]');if(!b)return;const k=+b.dataset.t;st.scores[k]+= +b.dataset.d;render()});
 $('teams').addEventListener('input',e=>{if(e.target.id?.startsWith('tn')){st.teams[+e.target.id.slice(2)]=e.target.value;save()}});
 $('teams').addEventListener('change',()=>render());
-document.querySelector('.nteams').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.n=+b.dataset.n;if(st.turn>=st.n)st.turn=0;render()});
-$('nextTeam').addEventListener('click',()=>{st.turn=(st.turn+1)%st.n;render()});
+const fixTurn=()=>{if(!st.active[st.turn]){const a=ACT();st.turn=a.length?a[0].i:0}};
+$('allOn').addEventListener('click',()=>{st.active=st.active.map(()=>true);render()});
+$('allOff').addEventListener('click',()=>{st.active=st.active.map(()=>false);render()});
+$('nextTeam').addEventListener('click',()=>{const a=ACT().map(t=>t.i);if(!a.length)return;const j=a.findIndex(i=>i>st.turn);st.turn=j<0?a[0]:a[j];render()});
 $('showSol').addEventListener('click',()=>{$('dSol').hidden=false});
 $('timerBtn').addEventListener('click',()=>startTimer());
 $('closeDlg').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('close',stopTimer);
 $('awardRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=T[cur-1];
- if(b.dataset.all){for(let k=0;k<st.n;k++)st.scores[k]+=t.p}else{st.scores[+b.dataset.k]+= +b.dataset.v}
+ if(b.dataset.all){for(const {i} of ACT())st.scores[i]+=t.p}else{st.scores[+b.dataset.k]+= +b.dataset.v}
  $('dSol').hidden=false;render();b.disabled=true;b.style.opacity=.5});
 document.addEventListener('keydown',e=>{if($('dlg').open&&e.code==='Space'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('dSol').hidden=false}});
 $('rulesBtn').addEventListener('click',()=>$('rules').showModal());
 $('closeRules').addEventListener('click',()=>$('rules').close());
-$('resetBtn').addEventListener('click',()=>{if(!confirm('Neues Spiel starten? Punkte und offene Türchen werden zurückgesetzt.'))return;const names=st.teams,n=st.n;st=structuredClone(DEF);st.teams=names;st.n=n;render()});
+$('resetBtn').addEventListener('click',()=>{if(!confirm('Neues Spiel starten? Punkte und offene Türchen werden zurückgesetzt.'))return;const names=st.teams,act=st.active;st=structuredClone(DEF);st.teams=names;st.active=act;render()});
 
 // Schnee
 const sc=$('snow'),sx=sc.getContext('2d');let flakes=[];
