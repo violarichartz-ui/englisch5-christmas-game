@@ -77,7 +77,7 @@ dialog::backdrop{background:rgba(5,25,15,.78)}
 .cat{font-weight:900;color:var(--c);font-size:16px;margin:0;text-transform:uppercase;letter-spacing:.04em}
 .q{font-size:clamp(24px,3.4vw,38px);font-weight:700;line-height:1.25;margin:0}
 .q small{display:block;font-size:.55em;color:var(--muted);font-weight:500;margin-top:6px}
-.alarm{display:flex;gap:16px;align-items:center;background:#efe4f7;border-radius:16px;padding:12px 16px;color:#3a1a57;font-weight:700}
+.alarm{display:flex;gap:16px;align-items:center;background:#e3f3dc;border-radius:16px;padding:12px 16px;color:#16401a;font-weight:700}
 .alarm svg{width:84px;height:84px;flex:none;animation:wobble 1.2s ease-in-out infinite}
 .sol{font-size:clamp(24px,3.2vw,36px);font-weight:900;color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent);border-radius:14px;padding:12px 18px;margin:0}
 .sol[hidden]{display:none}
@@ -239,17 +239,17 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// Mr Grumble: eigene Figur (lila, rund, gestreifte Mütze, Sack)
+// Mr Grumble: eigene Figur (grün, rund, gelb-rot gestreifte Mütze, Sack)
 function grumble(mood){
- const mouth=mood==='happy'?'<path d="M48 84 Q60 96 72 84" stroke="#2a0f3d" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M47 90 Q60 80 73 90" stroke="#2a0f3d" stroke-width="4" fill="none" stroke-linecap="round"/>';
- const brows=mood==='happy'?'<path d="M38 56 l14 -2 M68 54 l14 2" stroke="#2a0f3d" stroke-width="4" stroke-linecap="round"/>':'<path d="M38 52 l14 6 M68 58 l14 -6" stroke="#2a0f3d" stroke-width="4" stroke-linecap="round"/>';
+ const mouth=mood==='happy'?'<path d="M48 84 Q60 96 72 84" stroke="#123a10" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M47 90 Q60 80 73 90" stroke="#123a10" stroke-width="4" fill="none" stroke-linecap="round"/>';
+ const brows=mood==='happy'?'<path d="M38 56 l14 -2 M68 54 l14 2" stroke="#123a10" stroke-width="4" stroke-linecap="round"/>':'<path d="M38 52 l14 6 M68 58 l14 -6" stroke="#123a10" stroke-width="4" stroke-linecap="round"/>';
  return `<ellipse cx="96" cy="96" rx="20" ry="18" fill="#8b5a2b"/><path d="M88 80 q8 -6 16 0" stroke="#5a3a1a" stroke-width="4" fill="none"/>
  <rect x="90" y="86" width="12" height="10" rx="2" fill="#c8102e"/><rect x="94" y="86" width="4" height="10" fill="#f2c14e"/>
- <circle cx="60" cy="74" r="38" fill="#7b3fb0"/><circle cx="60" cy="80" r="26" fill="#9b63cf"/>
- <path d="M24 60 L10 44 L30 52 Z M96 60 L110 44 L90 52 Z" fill="#7b3fb0"/>
+ <circle cx="60" cy="74" r="38" fill="#3f9b3a"/><circle cx="60" cy="80" r="26" fill="#86cc6e"/>
+ <path d="M24 60 L10 44 L30 52 Z M96 60 L110 44 L90 52 Z" fill="#3f9b3a"/>
  <path d="M26 48 Q60 0 96 44 Q70 32 60 34 Q46 34 26 48Z" fill="#f2c14e"/>
- <path d="M38 36 Q48 30 52 33 M62 32 Q72 30 80 36" stroke="#1e7b3c" stroke-width="5" fill="none"/>
- <circle cx="60" cy="10" r="7" fill="#1e7b3c"/>
+ <path d="M38 36 Q48 30 52 33 M62 32 Q72 30 80 36" stroke="#c8102e" stroke-width="5" fill="none"/>
+ <circle cx="60" cy="10" r="7" fill="#c8102e"/>
  <circle cx="48" cy="66" r="9" fill="#fff"/><circle cx="72" cy="66" r="9" fill="#fff"/>
  <circle cx="49" cy="68" r="4.5" fill="#ff8a00"/><circle cx="71" cy="68" r="4.5" fill="#ff8a00"/>
  <circle cx="49" cy="68" r="2" fill="#111"/><circle cx="71" cy="68" r="2" fill="#111"/>${brows}${mouth}`;
@@ -272,7 +272,7 @@ function render(){renderGrid();renderTeams();save()}
 let cur=null,tmr=null;
 function openDoor(n){
  if(n===24)return openFinale();
- cur=n;const t=T[n-1];const c=t.sp===3?'#5b2a86':DOORC[ORDER.indexOf(n)%6];
+ cur=n;const t=T[n-1];const c=t.sp===3?'#2e7d32':DOORC[ORDER.indexOf(n)%6];
  $('dlg').style.setProperty('--c',c);
  $('dTitle').textContent='Door '+n;
  $('dPts').textContent=t.p+(t.p>1?' points':' point');
@@ -368,7 +368,7 @@ addEventListener('resize',sizeSnow);sizeSnow();snow();
 
 // Konfetti
 function confetti(){if(reduce)return;const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
- const cols=['#c8102e','#1e7b3c','#f2c14e','#fff','#7b3fb0'];const ps=[...Array(180)].map(()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6,a:Math.random()*6,col:cols[Math.floor(Math.random()*5)]}));
+ const cols=['#c8102e','#1e7b3c','#f2c14e','#fff','#3f9b3a'];const ps=[...Array(180)].map(()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6,a:Math.random()*6,col:cols[Math.floor(Math.random()*5)]}));
  let t=0;(function f(){x.clearRect(0,0,c.width,c.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.col;x.fillRect(-5,-3,10,6);x.restore()}
  if(++t<260)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
 
