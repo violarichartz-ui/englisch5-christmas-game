@@ -51,6 +51,11 @@ main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr
 .door.open .n{font-size:18px;color:#e8f5e9}
 .door .tag{font-size:13px;color:#e8f5e9;line-height:1.2;display:block;padding:0 6px;text-align:center}
 .door .gift{font-size:24px;line-height:1;display:block}
+.door.locked{filter:saturate(.5);cursor:not-allowed}
+.door .lock{position:absolute;bottom:8px;right:10px;font-size:22px}
+.door.shake{animation:shake .5s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:50;background:#2b1a12;color:#fff;font-weight:800;font-size:20px;padding:12px 22px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .door.pick{animation:pulse .5s ease-in-out 3}
 @keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 6px var(--gold)}}
 aside{display:flex;flex-direction:column;gap:10px}
@@ -192,6 +197,7 @@ footer{position:relative;z-index:1;padding:0 max(4vw,16px) 24px;color:#cfe8d6;fo
 
 <footer>Englisch Klasse 5 · Green Line 1, Unit 1 und 2 · Mr Grumble ist eine eigene Figur für dieses Spiel.</footer>
 <canvas id="confetti" aria-hidden="true"></canvas>
+<div id="toast" role="status" hidden></div>
 <script>
 {
 const COLORS=['#c8102e','#1e7b3c','#b8860b','#1f5fa8','#5b2a86','#d2691e','#0f7c8c','#b0306a'];
@@ -253,10 +259,10 @@ const MIM=['a teacher','tired','happy','(to) buy sweets','an elf','Santa Claus',
 const SPELL=['dictionary','uniform','rubber','Christmas','schoolbag','cafeteria','exercise book','classroom','children','presents','yellow','reindeer'];
 const ODD=[['pen – ruler – sweets – pencil','sweets (the others are things in your pencil case)'],['red – pink – tutor – green','tutor (the others are colours)'],['classroom – sweets – computer room – cafeteria','sweets (the others are rooms at school)'],['brother – sister – ruler – mum','ruler (the others are family)'],['twelve – blue – nine – twenty','blue (the others are numbers)'],['am – is – are – has','has (the others are forms of „be“)'],['rubber – dictionary – exercise book – lunch','lunch (the others are school things)'],['mice – children – men – box','box (the others are plurals)']];
 const FIN=[['3 Sätze über Christmas – mit have got, has got und haven\'t got.','z. B.: I have got a present for my mum. My dad has got a big tree. We haven\'t got snow.'],['3 Sätze über Mr Grumble – mit is, isn\'t und has got.','z. B.: Mr Grumble is green. He isn\'t happy. He has got a big sack.'],['3 Fragen an Santa – mit Have you got …? und Are you …?','z. B.: Have you got nine reindeer? Are you tired? Have you got a present for me?']];
-const BONUS=TR.map(([a,b])=>['Übersetzt: „'+a+'“',b]).concat(ERR.map(([a,b])=>['Findet die Fehler: „'+a+'“',b]));
+const BONUS=TR.map(([a,b])=>['Übersetzt: „'+a+'“',b,a]).concat(ERR.map(([a,b])=>['Findet die Fehler: „'+a+'“',b,a]));
 
 const G={
- voc:()=>{const[de,en]=pick(VOC);return Math.random()<.75?{c:'Vocabulary',q:`What\'s „${de}“ in English?`,s:en,p:1}:{c:'Vocabulary',q:`Was heißt „${en.replace(/^\(to\) /,'')}“ auf Deutsch?`,s:de,p:1}},
+ voc:()=>{const[de,en]=pick(VOC);return Math.random()<.75?{c:'Vocabulary',q:`What\'s „${de}“ in English?`,s:en,p:1,k:'voc:'+de}:{c:'Vocabulary',q:`Was heißt „${en.replace(/^\(to\) /,'')}“ auf Deutsch?`,s:de,p:1,k:'voc:'+de}},
  aan:()=>{const n=shuffle(NOUNS).slice(0,3);return {c:'a or an?',q:'Santa has got '+n.map(x=>'___ '+x[1]).join(', ')+'.',s:n.map(x=>x[0]+' '+x[1]).join(' · '),p:2}},
  plural:()=>{const n=shuffle(PLU).slice(0,3);return {c:'Plural',q:n.map(x=>'one '+x[0]+' – two ___').join('<br>'),s:n.map(x=>x[1]).join(' · '),p:2}},
  be:()=>{const[q,s]=pick(BE);return {c:'to be',q,s,p:2}},
@@ -290,11 +296,12 @@ const KEY='adv-en5-grumble-v2',SEENKEY='adv-en5-grumble-seen';
 function newDeck(){
  let seen=[];try{seen=JSON.parse(localStorage.getItem(SEENKEY)||'[]')}catch(e){}
  const S=new Set(seen),used=new Set(),deck=[];
- const kinds=shuffle(MIX.concat(shuffle(SPECIAL).slice(0,1)));   // 23 Türen
- const id=t=>t.q+'|'+(t.secret||'');
+ const sp=shuffle(SPECIAL).slice(0,3);   // drei verschiedene Sonder-Türchen
+ const kinds=shuffle(MIX.concat(sp[0]));   // 23 Türen
+ const id=t=>t.k||(t.secret?'secret:'+t.secret:t.q);
  for(const k of kinds){let t,tries=0;do{t=G[k]();tries++}while((used.has(id(t))||(S.has(id(t))&&tries<15))&&tries<30);used.add(id(t));deck.push(t)}
  // zwei weitere Sonder-Türchen
- const idx=shuffle([...Array(23).keys()]).slice(0,2);const sp=shuffle(SPECIAL);idx.forEach((i,k)=>deck[i]=G[sp[k]]());
+ const idx=shuffle([...Array(23).keys()].filter(i=>!deck[i].sp)).slice(0,2);idx.forEach((i,k)=>deck[i]=G[sp[k+1]]());
  const[fq,fs]=pick(FIN);deck.push({c:'The Big Finale',q:fq,s:fs,p:3,fin:1});
  try{localStorage.setItem(SEENKEY,JSON.stringify(seen.concat([...used]).slice(-160)))}catch(e){}
  return deck;
@@ -311,7 +318,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const tn=k=>esc(st.teams[k]||NAMES[k]);
 function renderGrid(){
  $('grid').innerHTML=ORDER.map((n,i)=>{const o=st.open.includes(n),t=st.deck[n-1],c=DOORC[i%6];
-  return `<button type="button" class="door${o?' open':''}${n===24?' big':''}" style="--c:${c}" data-n="${n}" aria-label="Türchen ${n}${o?' (offen)':''}"><span class="bow"></span>${o?`<span><span class="gift">🎁</span><span class="n">${n}</span><span class="tag">${esc(t.c)}</span></span>`:`<span class="n">${n}</span>`}</button>`}).join('');
+  return `<button type="button" class="door${o?' open':''}${n===24?' big':''}${n===24&&!o&&!finReady()?' locked':''}" style="--c:${c}" data-n="${n}" aria-label="Türchen ${n}${o?' (offen)':(n===24&&!finReady()?' (gesperrt)':'')}"><span class="bow"></span>${o?`<span><span class="gift">🎁</span><span class="n">${n}</span><span class="tag">${esc(t.c)}</span></span>`:`<span class="n">${n}</span>${n===24&&!finReady()?'<span class="lock" aria-hidden="true">🔒</span>':''}`}</button>`}).join('');
  const k=st.open.length;$('sackTxt').textContent=`🎁 ${k} / 24 presents back`;$('meter').style.width=(k/24*100)+'%';$('dblFlag').hidden=!st.dbl;
 }
 function renderTeams(){
@@ -330,7 +337,7 @@ let cur=null,tmr=null,mult=1,tried=[],spinT=null;
 const add=(k,v)=>{st.scores[k]=Math.max(0,st.scores[k]+v)};
 const P=n=>n+(n===1?' point':' points');
 function openDoor(n){
- if(n===24)return openFinale();
+ if(n===24){if(!finReady()){lockedMsg();return}return openFinale()}
  cur=n;const t=st.deck[n-1];const c=t.grumble?'#2e7d32':DOORC[ORDER.indexOf(n)%6];
  mult=1;tried=[st.turn];
  if(!t.sp&&st.dbl){mult=2;st.dbl=false}
@@ -361,6 +368,8 @@ function openDoor(n){
  if(!st.open.includes(n)){st.open.push(n);render()}else{render()}
  if(!$('dlg').open)$('dlg').showModal();
 }
+const finReady=()=>ORDER.every(n=>n===24||st.open.includes(n));
+function lockedMsg(){const t=$('toast');const left=ORDER.filter(n=>n!==24&&!st.open.includes(n)).length;t.textContent=`🔒 Türchen 24 ist das große Finale – erst noch ${left} ${left===1?'Türchen':'Türchen'} öffnen!`;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,3000);const el=document.querySelector('.door[data-n="24"]');el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),600)}
 function leader(me){let b=-1,v=st.scores[me];for(const k of ACT())if(k!==me&&st.scores[k]>v){v=st.scores[k];b=k}return b}
 function stopTimer(){clearInterval(tmr);tmr=null}
 // Ton: Ticken in den letzten 5 Sekunden, Gong bei 0
@@ -391,7 +400,9 @@ function rndSteal(p){
  if(RM||cand.length===1)return fin();
  spinT=setInterval(()=>{chips.forEach((c,j)=>c.classList.toggle('hit',j===i%chips.length));i++;if(i>steps){const w=chips.findIndex(c=>+c.dataset.c===win);if(i%chips.length===(w+1)%chips.length)fin()}},110);
 }
-function bonusQ(k,p){const[q,s]=pick(BONUS);
+function bonusQ(k,p){if(!st.bq)st.bq=[];const inDeck=b=>st.deck.some(t=>t.q&&t.q.includes(b[2]));
+ let cand=BONUS.filter(b=>!st.bq.includes(b[0])&&!inDeck(b));if(!cand.length)cand=BONUS.filter(b=>!st.bq.includes(b[0]));if(!cand.length){st.bq=[];cand=BONUS}
+ const[q,s]=pick(cand);st.bq.push(q);save();
  $('dbl').innerHTML=`<p class="cat" style="margin-top:6px">Double or nothing! – Bonusfrage für ${tn(k)}</p><p class="q">${esc(q)}</p>
  <p class="sol" id="bSol" hidden>${esc(s)}</p>
  <div class="row"><button class="b2" id="bShow" type="button">Lösung zeigen</button><button class="b3" id="bTimer" type="button">30 s Timer</button><span class="timer" id="btimer" aria-live="polite"></span><span class="gap"></span>
