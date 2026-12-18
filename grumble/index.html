@@ -203,7 +203,8 @@ footer{position:relative;z-index:1;padding:0 max(4vw,16px) 24px;color:#cfe8d6;fo
 const COLORS=['#c8102e','#1e7b3c','#b8860b','#1f5fa8','#5b2a86','#d2691e','#0f7c8c','#b0306a'];
 const NAMES=['Rudolph','Snowflakes','Gingerbread','Jingle Bells','Candy Canes','Stars','Snowmen','Elves'];
 const DOORC=['#c8102e','#1e7b3c','#b8860b','#c8102e','#1e7b3c','#1f5fa8'];
-const ORDER=[13,7,21,2,18,10,4,23,15,1,9,20,6,16,11,24,3,19,12,22,8,5,17,14];
+const ORDER0=[13,7,21,2,18,10,4,23,15,1,9,20,6,16,11,24,3,19,12,22,8,5,17,14];
+let ORDER=ORDER0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -306,12 +307,13 @@ function newDeck(){
  try{localStorage.setItem(SEENKEY,JSON.stringify(seen.concat([...used]).slice(-160)))}catch(e){}
  return deck;
 }
-const fresh=()=>({teams:NAMES.slice(),scores:Array(8).fill(0),active:[true,true,true,true,false,false,false,false],joker:Array(8).fill(true),open:[],turn:0,deck:newDeck(),dbl:false});
+const fresh=()=>({order:shuffle([...Array(24)].map((_,i)=>i+1)),teams:NAMES.slice(),scores:Array(8).fill(0),active:[true,true,true,true,false,false,false,false],joker:Array(8).fill(true),open:[],turn:0,deck:newDeck(),dbl:false});
 const ACT=()=>[...Array(8).keys()].filter(i=>st.active[i]);
 let st;
 function load(){st=null;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.deck)st=s}catch(e){}
  if(!st){st=fresh();try{const o=JSON.parse(localStorage.getItem('adv-en5-grumble')||'null');if(o){o.teams&&o.teams.forEach((t,i)=>{if(i<8)st.teams[i]=t});if(o.active)st.active=o.active.slice(0,8)}}catch(e){}}
  while(st.teams.length<8)st.teams.push(NAMES[st.teams.length]);while(st.scores.length<8)st.scores.push(0);while(st.active.length<8)st.active.push(false);if(!st.joker)st.joker=Array(8).fill(true)}
+const useOrder=()=>{ORDER=(st.order&&st.order.length===24)?st.order:ORDER0};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 
 // ---------- Darstellung ----------
@@ -330,7 +332,7 @@ function renderTeams(){
   <button type="button" class="jk${st.joker[i]?'':' used'}" data-jk="${i}" title="Telefonjoker an/aus">Telefonjoker</button></div>`}).join('');
 }
 const fixTurn=()=>{if(!st.active[st.turn]){const a=ACT();st.turn=a.length?a[0]:0}};
-function render(){fixTurn();renderGrid();renderTeams();save()}
+function render(){useOrder();fixTurn();renderGrid();renderTeams();save()}
 
 // ---------- Türchen ----------
 let cur=null,tmr=null,mult=1,tried=[],spinT=null;
