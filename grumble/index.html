@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
 <title>Stop Mr Grumble! – Christmas Advent Calendar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
@@ -312,7 +313,7 @@ const ACT=()=>[...Array(8).keys()].filter(i=>st.active[i]);
 let st;
 function load(){st=null;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.deck)st=s}catch(e){}
  if(!st){st=fresh();try{const o=JSON.parse(localStorage.getItem('adv-en5-grumble')||'null');if(o){o.teams&&o.teams.forEach((t,i)=>{if(i<8)st.teams[i]=t});if(o.active)st.active=o.active.slice(0,8)}}catch(e){}}
- while(st.teams.length<8)st.teams.push(NAMES[st.teams.length]);while(st.scores.length<8)st.scores.push(0);while(st.active.length<8)st.active.push(false);if(!st.joker)st.joker=Array(8).fill(true)}
+ while(st.teams.length<8)st.teams.push(NAMES[st.teams.length]);while(st.scores.length<8)st.scores.push(0);while(st.active.length<8)st.active.push(false);if(!st.joker)st.joker=Array(8).fill(true);if(!st.order||st.order.length!==24)st.order=shuffle([...Array(24)].map((_,i)=>i+1))}
 const useOrder=()=>{ORDER=(st.order&&st.order.length===24)?st.order:ORDER0};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 
