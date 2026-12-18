@@ -367,8 +367,12 @@ function stopTimer(){clearInterval(tmr);tmr=null}
 let AC=null,SOUND=localStorage.getItem('adv-en5-sound')!=='off';
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 function tone(f,d,v,type){const a=ac();if(!a||!SOUND)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
-const tick=()=>tone(1200,.08,.35,'square');
-const gong=()=>{[[196,3],[392,2.4],[587,1.6],[784,1.2]].forEach(([f,d],i)=>tone(f,d,[.5,.3,.18,.1][i]))};
+const tick=()=>{bell(2600,0,.12,.25);bell(3300,.03,.08,.2)};
+function toneAt(f,d,v,at){const a=ac();if(!a||!SOUND)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+// Schlittenglöckchen: viele kleine, helle Glöckchen in Schüttel-Rhythmus + Glocken-Ding am Ende
+const bell=(f,at,v,d)=>[[1,1],[2.76,.5],[5.4,.25],[8.93,.12]].forEach(([r,k])=>toneAt(f*r,d*(1-r/14),v*k,at));
+const gong=()=>{for(let s=0;s<4;s++){for(let j=0;j<7;j++){const at=s*.36+Math.random()*.12;bell(2200+Math.random()*1800,at,.06+Math.random()*.05,.35)}}
+ bell(1046.5,1.45,.35,2.2);bell(1568,1.45,.18,1.8)};
 function startTimer(sec,el=$('timer')){stopTimer();let s=sec;if(!el)return;ac();el.classList.remove('low');el.textContent=s+' s';
  tmr=setInterval(()=>{s--;el.textContent=s+' s';el.classList.toggle('low',s<=10);if(s>0&&s<=5)tick();if(s<=0){stopTimer();el.textContent='Time\'s up!';gong()}},1000)}
 function showSol(){const s=$('dSol');if(s)s.hidden=false}
