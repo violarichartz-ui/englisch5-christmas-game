@@ -136,6 +136,7 @@ footer{position:relative;z-index:1;padding:0 max(4vw,16px) 24px;color:#cfe8d6;fo
   </div>
   <div class="tools">
     <button id="randBtn" class="hot" type="button">Zufallstür</button>
+    <button id="soundBtn" type="button" aria-pressed="true">🔔 Ton an</button>
     <button id="rulesBtn" type="button">Spielregeln</button>
     <button id="endBtn" type="button">Ergebnis</button>
     <button id="resetBtn" type="button">Neues Spiel</button>
@@ -362,8 +363,14 @@ function openDoor(n){
 }
 function leader(me){let b=-1,v=st.scores[me];for(const k of ACT())if(k!==me&&st.scores[k]>v){v=st.scores[k];b=k}return b}
 function stopTimer(){clearInterval(tmr);tmr=null}
-function startTimer(sec,el=$('timer')){stopTimer();let s=sec;if(!el)return;el.classList.remove('low');el.textContent=s+' s';
- tmr=setInterval(()=>{s--;el.textContent=s+' s';el.classList.toggle('low',s<=10);if(s<=0){stopTimer();el.textContent='Time\'s up!'}},1000)}
+// Ton: Ticken in den letzten 5 Sekunden, Gong bei 0
+let AC=null,SOUND=localStorage.getItem('adv-en5-sound')!=='off';
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d,v,type){const a=ac();if(!a||!SOUND)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
+const tick=()=>tone(1200,.08,.35,'square');
+const gong=()=>{[[196,3],[392,2.4],[587,1.6],[784,1.2]].forEach(([f,d],i)=>tone(f,d,[.5,.3,.18,.1][i]))};
+function startTimer(sec,el=$('timer')){stopTimer();let s=sec;if(!el)return;ac();el.classList.remove('low');el.textContent=s+' s';
+ tmr=setInterval(()=>{s--;el.textContent=s+' s';el.classList.toggle('low',s<=10);if(s>0&&s<=5)tick();if(s<=0){stopTimer();el.textContent='Time\'s up!';gong()}},1000)}
 function showSol(){const s=$('dSol');if(s)s.hidden=false}
 function offerDouble(k,p){const box=$('dbl');if(!box||st.deck[cur-1].multi)return;
  box.innerHTML=`<div class="row"><button class="bd" id="dblGo" type="button" data-k="${k}" data-p="${p}">Double or nothing! – ${tn(k)} riskiert ${p}</button></div>`}
@@ -477,6 +484,8 @@ document.addEventListener('keydown',e=>{if($('dlg').open&&e.code==='Space'&&!['I
 $('randBtn').addEventListener('click',()=>{const closed=ORDER.filter(n=>n!==24&&!st.open.includes(n));
  if(!closed.length){if(!st.open.includes(24)){const el=document.querySelector('.door[data-n="24"]');el.classList.add('pick');setTimeout(()=>{el.classList.remove('pick');openFinale()},1500)}else showEnd();return}
  const n=pick(closed);const el=document.querySelector(`.door[data-n="${n}"]`);el.classList.add('pick');setTimeout(()=>{el.classList.remove('pick');openDoor(n)},1500)});
+const sBtn=()=>{$('soundBtn').textContent=SOUND?'🔔 Ton an':'🔕 Ton aus';$('soundBtn').setAttribute('aria-pressed',SOUND)};sBtn();
+$('soundBtn').addEventListener('click',()=>{SOUND=!SOUND;try{localStorage.setItem('adv-en5-sound',SOUND?'on':'off')}catch(e){}sBtn();if(SOUND)gong()});
 $('rulesBtn').addEventListener('click',()=>$('rules').showModal());
 $('closeRules').addEventListener('click',()=>$('rules').close());
 function showEnd(){const r=ACT().sort((a,b)=>st.scores[b]-st.scores[a]);$('rank').innerHTML=r.map((k,i)=>`<li style="--tc:${COLORS[k]}">${i+1}. ${tn(k)}<b>${st.scores[k]}</b></li>`).join('');$('endDlg').showModal()}
