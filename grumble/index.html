@@ -7,16 +7,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d3b2a;--deep:#082619;--gold:#f2c14e;--cream:#fff8e8;--ink:#2b1a12;--red:#c8102e;--green:#1e7b3c;--door:#fff3d6;--muted:#6b5546;--plum:#5b2a86}
+:root{--bg:#0d3b2a;--deep:#082619;--gold:#f2c14e;--cream:#fff8e8;--ink:#2b1a12;--red:#c8102e;--green:#1e7b3c;--door:#fff3d6;--muted:#6b5546}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:radial-gradient(120% 70% at 50% 0,#155a3e,var(--bg) 55%,var(--deep));color:#fff;font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2{font-family:"Mountains of Christmas",cursive;font-weight:700;line-height:1.05;margin:0}
 button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px}
+button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
-
 .garland{position:relative;z-index:1;height:26px;background:radial-gradient(circle at 12px 8px,var(--gold) 5px,transparent 6px) 0 0/48px 26px,radial-gradient(circle at 36px 14px,var(--red) 5px,transparent 6px) 0 0/48px 26px,repeating-linear-gradient(90deg,#1e7b3c 0 10px,#145a2b 10px 20px)}
 header{position:relative;z-index:1;padding:14px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 .brand{display:flex;gap:16px;align-items:center}
@@ -27,15 +27,15 @@ header p{margin:4px 0 0;color:#e8f5e9;font-size:16px}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
 .tools button{background:rgba(255,255,255,.14);color:#fff}
 .tools button:hover{background:rgba(255,255,255,.26)}
-
-.sack{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:0 max(4vw,16px)}
+.tools .hot{background:var(--gold);color:#3b2400;font-weight:900}
+.sack{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:0 max(4vw,16px)}
 .sackbar{display:flex;align-items:center;gap:14px;background:rgba(0,0,0,.25);border-radius:999px;padding:6px 8px 6px 18px}
 .sackbar span{white-space:nowrap;font-weight:800;color:var(--gold)}
+.sackbar .dbl{color:#fff;background:var(--red);border-radius:999px;padding:2px 12px}
 .meter{flex:1;height:18px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:999px;transition:width .6s}
-
-main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;padding:14px max(4vw,16px) 28px;max-width:1400px;margin:auto}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;padding:14px max(4vw,16px) 28px;max-width:1440px;margin:auto}
+@media(max-width:940px){main{grid-template-columns:minmax(0,1fr)}}
 .cal{position:relative;background:var(--deep);border-radius:22px;padding:18px;box-shadow:inset 0 0 0 4px rgba(242,193,78,.5),0 12px 30px rgba(0,0,0,.3)}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 @media(max-width:620px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -49,64 +49,76 @@ main{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr
 .door.open{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(255,255,255,.22);transform:none}
 .door.open::before,.door.open .bow{display:none}
 .door.open .n{font-size:18px;color:#e8f5e9}
-.door.open .tag{font-size:13px;color:#e8f5e9;text-align:center;padding:0 6px;line-height:1.2}
-.door.open .gift{font-size:26px;line-height:1}
-
-aside{display:flex;flex-direction:column;gap:12px}
-aside h2{font-size:34px;color:var(--gold)}
-.team{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--cream);color:var(--ink);border-radius:16px;padding:10px 12px;border:3px solid transparent;margin-bottom:10px}
+.door .tag{font-size:13px;color:#e8f5e9;line-height:1.2;display:block;padding:0 6px;text-align:center}
+.door .gift{font-size:24px;line-height:1;display:block}
+.door.pick{animation:pulse .5s ease-in-out 3}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 6px var(--gold)}}
+aside{display:flex;flex-direction:column;gap:10px}
+aside h2{font-size:32px;color:var(--gold)}
+.team{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--cream);color:var(--ink);border-radius:14px;padding:8px 10px;border:3px solid transparent;margin-bottom:8px}
 .team.turn{border-color:var(--gold);box-shadow:0 0 0 4px rgba(242,193,78,.4)}
-.team .dot{width:34px;height:34px;border-radius:50%;background:var(--tc);display:grid;place-items:center;color:#fff;font-weight:900}
-.team input{width:100%;border:0;background:transparent;color:inherit;font:700 15px Nunito,sans-serif;padding:4px 2px;border-bottom:2px dotted var(--muted)}
-.score{display:flex;align-items:center;gap:6px}
-.score b{font-size:28px;min-width:1.6em;text-align:center}
-.score button{min-height:36px;width:36px;padding:0;background:var(--tc);color:#fff;font-weight:900}
-.turnbar{display:flex;gap:8px;flex-wrap:wrap}
-.turnbar button{flex:1;background:var(--gold);color:#3b2400;font-weight:900}
-.nteams{display:flex;gap:6px;align-items:center;font-size:14px;color:#e8f5e9}
-.nteams button{min-height:34px;padding:2px 12px;background:rgba(255,255,255,.14);color:#fff}
-.nteams button[aria-pressed=true]{background:var(--gold);color:#3b2400;font-weight:900}
 .team .on{min-height:30px;width:30px;padding:0;border-radius:50%;background:var(--tc);color:#fff;font-weight:900;font-size:15px}
-.team.off{opacity:.45;padding:4px 12px}
+.team.off{opacity:.45;padding:4px 10px}
 .team.off .on{background:#bbb}
-.team.off .score{visibility:hidden}
-.teamlist{display:grid;gap:8px}
-.teamlist .team{margin:0}
+.team.off .score,.team.off .track,.team.off .jk{display:none}
+.team:not(.off){cursor:pointer}
+.team input{width:100%;border:0;background:transparent;color:inherit;font:700 15px Nunito,sans-serif;padding:3px 2px;border-bottom:2px dotted var(--muted)}
+.score{display:flex;align-items:center;gap:4px}
+.score b{font-size:24px;min-width:1.6em;text-align:center}
+.score button{min-height:32px;width:32px;padding:0;background:var(--tc);color:#fff;font-weight:900}
+.track{grid-column:1/-1;height:12px;border-radius:99px;background:color-mix(in srgb,var(--tc) 15%,transparent);position:relative}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--tc);transition:width .4s}
+.track i::after{content:"🎁";position:absolute;right:-10px;top:-7px;font-size:18px;line-height:1}
+.jk{grid-column:2/-1;justify-self:start;min-height:26px;padding:1px 10px;border-radius:99px;font-size:13px;font-weight:800;background:var(--tc);color:#fff}
+.jk.used{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 2px var(--muted);text-decoration:line-through}
+.nteams{display:flex;gap:6px;align-items:center;font-size:14px;color:#e8f5e9;flex-wrap:wrap}
+.nteams button{min-height:34px;padding:2px 12px;background:rgba(255,255,255,.14);color:#fff}
+.turnbar button{width:100%;background:var(--gold);color:#3b2400;font-weight:900}
 .hint{font-size:14px;color:#e8f5e9;margin:0}
-
-dialog{border:0;border-radius:24px;padding:0;width:min(900px,94vw);max-height:94vh;background:var(--cream);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+dialog{border:0;border-radius:24px;padding:0;width:min(920px,95vw);max-height:94vh;background:var(--cream);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.55)}
 dialog::backdrop{background:rgba(5,25,15,.78)}
-.mh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;background:var(--c,#c8102e);color:#fff}
-.mh h2{font-size:clamp(30px,4vw,44px)}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 22px;background:var(--c,#c8102e);color:#fff}
+.mh h2{font-size:clamp(28px,4vw,42px)}
 .mh .pts{background:rgba(255,255,255,.2);border-radius:999px;padding:4px 14px;font-weight:900;white-space:nowrap}
-.mb{padding:20px 26px 24px;display:grid;gap:16px}
-.cat{font-weight:900;color:var(--c);font-size:16px;margin:0;text-transform:uppercase;letter-spacing:.04em}
-.q{font-size:clamp(24px,3.4vw,38px);font-weight:700;line-height:1.25;margin:0}
-.q small{display:block;font-size:.55em;color:var(--muted);font-weight:500;margin-top:6px}
-.alarm{display:flex;gap:16px;align-items:center;background:#e3f3dc;border-radius:16px;padding:12px 16px;color:#16401a;font-weight:700}
-.alarm svg{width:84px;height:84px;flex:none;animation:wobble 1.2s ease-in-out infinite}
-.sol{font-size:clamp(24px,3.2vw,36px);font-weight:900;color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent);border-radius:14px;padding:12px 18px;margin:0}
-.sol[hidden]{display:none}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mb{padding:18px 24px 22px;display:grid;gap:14px}
+.cat{font-weight:900;color:var(--c);font-size:16px;margin:0;text-transform:uppercase;letter-spacing:.03em}
+.q{font-size:clamp(22px,3.2vw,36px);font-weight:700;line-height:1.25;margin:0}
+.q small{display:block;font-size:.6em;color:var(--muted);font-weight:600;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:#fff;color:#2b1a12;border:2px solid var(--c);border-radius:10px;padding:4px 12px;font-size:clamp(18px,2.4vw,26px);font-weight:800}
+.secret{background:#2b1a12;color:#fff;border-radius:14px;padding:12px 18px;font-size:clamp(24px,3.4vw,38px);font-weight:900;text-align:center}
+.sol{font-size:clamp(22px,3vw,34px);font-weight:900;color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent);border-radius:14px;padding:10px 18px;margin:0}
+.alarm{display:flex;gap:16px;align-items:center;background:#e3f3dc;border-radius:16px;padding:10px 16px;color:#16401a;font-weight:700}
+.alarm svg{width:80px;height:80px;flex:none;animation:wobble 1.2s ease-in-out infinite}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row .gap{flex:1}
+.lab{font-weight:800;font-size:15px;color:var(--muted);width:100%;margin:2px 0 -2px}
 .b1{background:var(--green);color:#fff;font-weight:900}
 .b2{background:var(--gold);color:#3b2400;font-weight:900}
 .b3{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--muted)}
-.award{background:var(--tc);color:#fff;font-weight:800}
-.award.minus{background:var(--plum)}
+.bd{background:#2b1a12;color:var(--gold);font-weight:900}
+.aw{background:var(--tc);color:#fff;font-weight:800}
+.steal{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 3px var(--tc);font-weight:800}
+.flake{background:#e6f2fb;color:#14476b;font-weight:800;box-shadow:inset 0 0 0 3px var(--tc)}
+.spin{display:flex;flex-wrap:wrap;gap:8px}
+.spin span{padding:6px 14px;border-radius:12px;font-weight:900;background:color-mix(in srgb,var(--tc) 15%,transparent);color:var(--ink);border:3px solid transparent}
+.spin span.hit{background:var(--tc);color:#fff;border-color:var(--gold);transform:scale(1.08)}
 .timer{font-variant-numeric:tabular-nums;font-weight:900;font-size:22px;min-width:3ch;text-align:right}
 .timer.low{color:var(--red)}
-
+.note{margin:0;font-size:16px;color:var(--muted)}
+.rank{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.rank li{display:flex;align-items:center;gap:12px;background:#fff;color:#2b1a12;border-radius:12px;padding:8px 14px;font-size:22px;font-weight:800;border-left:10px solid var(--tc)}
+.rank li b{margin-left:auto}
+.rank li:first-child{font-size:30px;background:var(--gold)}
 .video{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#111;display:grid;place-items:center;color:#fff;text-align:center}
-.video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;border:0}
-.video p{margin:0;padding:20px;font-size:20px}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .steps{display:flex;gap:8px;flex-wrap:wrap}
 .steps span{padding:4px 12px;border-radius:999px;background:#eee3cf;font-weight:800;font-size:14px;color:var(--muted)}
 .steps span.on{background:var(--red);color:#fff}
-.podium{display:flex;gap:12px;align-items:end;justify-content:center;min-height:240px}
+.podium{display:flex;gap:12px;align-items:end;justify-content:center;min-height:230px}
 .podium div{flex:1;max-width:200px;border-radius:14px 14px 0 0;background:var(--tc);color:#fff;text-align:center;padding:12px 8px;font-weight:900;display:flex;flex-direction:column;justify-content:flex-end}
 .podium div b{font-size:34px;display:block}
-.podium div em{font-style:normal;font-size:44px;line-height:1}
+.podium div em{font-style:normal;font-size:40px;line-height:1}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:9999}
 footer{position:relative;z-index:1;padding:0 max(4vw,16px) 24px;color:#cfe8d6;font-size:14px;text-align:center}
 </style>
@@ -123,43 +135,46 @@ footer{position:relative;z-index:1;padding:0 max(4vw,16px) 24px;color:#cfe8d6;fo
     </div>
   </div>
   <div class="tools">
+    <button id="randBtn" class="hot" type="button">Zufallstür</button>
     <button id="rulesBtn" type="button">Spielregeln</button>
+    <button id="endBtn" type="button">Ergebnis</button>
     <button id="resetBtn" type="button">Neues Spiel</button>
   </div>
 </header>
-
 <div class="sack" aria-live="polite">
-  <div class="sackbar"><span id="sackTxt">🎁 0 / 24 presents back</span><div class="meter"><i id="meter"></i></div></div>
+  <div class="sackbar"><span id="sackTxt">🎁 0 / 24 presents back</span><span class="dbl" id="dblFlag" hidden>Next door ×2!</span><div class="meter"><i id="meter"></i></div></div>
 </div>
-
 <main>
-  <section class="cal" aria-label="Adventskalender">
-    <div class="grid" id="grid"></div>
-  </section>
+  <section class="cal" aria-label="Adventskalender"><div class="grid" id="grid"></div></section>
   <aside aria-label="Teams">
     <h2>Teams</h2>
     <div class="nteams">Gruppen: <button type="button" id="allOn">alle an</button><button type="button" id="allOff">alle aus</button></div>
-    <div id="teams" class="teamlist"></div>
+    <div id="teams"></div>
     <div class="turnbar"><button id="nextTeam" type="button">Nächstes Team ▸</button></div>
-    <p class="hint">Das gold umrandete Team ist dran. Mit dem runden Knopf links schaltest du eine Gruppe an oder aus (z. B. eine Gruppe pro Bankreihe). Namen kann man antippen und ändern.</p>
+    <p class="hint">Runder Knopf = Gruppe an/aus (bis zu 8 Gruppen, z. B. eine pro Bankreihe). Karte antippen = dieses Team ist dran (gold umrandet). Namen kann man ändern. Das Geschenk auf dem Balken zeigt, wer vorne liegt.</p>
   </aside>
 </main>
 
 <dialog id="dlg" aria-labelledby="dTitle">
   <div class="mh"><h2 id="dTitle">Door 1</h2><span class="pts" id="dPts">1 point</span></div>
-  <div class="mb">
-    <p class="cat" id="dCat"></p>
-    <div id="dAlarm"></div>
-    <p class="q" id="dQ"></p>
-    <p class="sol" id="dSol" hidden></p>
-    <div class="row">
-      <button class="b2" id="showSol" type="button">Lösung zeigen</button>
-      <button class="b3" id="timerBtn" type="button">30 s Timer</button>
-      <span class="timer" id="timer" aria-live="polite"></span>
-      <span class="gap"></span>
-      <button class="b3" id="closeDlg" type="button">Schließen</button>
-    </div>
-    <div class="row" id="awardRow" aria-label="Punkte vergeben"></div>
+  <div class="mb" id="dBody"></div>
+</dialog>
+
+<dialog id="rules" aria-labelledby="rTitle">
+  <div class="mh" style="--c:#1e7b3c"><h2 id="rTitle">Spielregeln</h2></div>
+  <div class="mb" style="font-size:18px">
+    <ol style="margin:0;padding-left:1.2em;display:grid;gap:6px">
+      <li>Bis zu 8 Gruppen, einzeln an- und ausschaltbar. Das gold umrandete Team wählt eine Zahl (oder: <b>Zufallstür</b> – Türchen 24 ist dabei gesperrt, bis alle anderen offen sind).</li>
+      <li>Aufgabe lösen, 30 Sekunden Bedenkzeit. Richtig? Punkte unten vergeben.</li>
+      <li><b>Falsch?</b> Der <b>Zufallsgenerator</b> wählt ein anderes Team, das klauen darf: Richtig = es bekommt die Punkte, das Team, das dran war, verliert 1 Punkt. Wieder falsch? Nächstes Zufallsteam.</li>
+      <li><b>Double or nothing!</b> Nach einer richtigen Antwort darf das Team eine Bonusfrage wagen: richtig = Punkte verdoppelt, falsch = die Punkte sind weg.</li>
+      <li>Sonder-Türchen: <b>Present!</b>, <b>Snowball fight!</b>, <b>Grumble-Alarm!</b> (2 Punkte von einem Team klauen), <b>Cookie thief!</b> (1 Punkt vom Spitzenreiter), <b>Double!</b> (nächste Tür zählt doppelt), <b>Act it out!</b>, <b>Draw and guess!</b>, <b>Picture dictation</b>.</li>
+      <li><b>Telefonjoker:</b> Jedes Team hat einen Joker pro Spiel – es darf ein Kind aus einem anderen Team um Hilfe fragen.</li>
+      <li><b>Schneeflocke:</b> Schreiben alle mit, bekommt das schnellste richtige Team +1 extra.</li>
+      <li><b>Türchen 24</b>: das große Finale – Video „How the Grinch stole Christmas“, Grinch-Quiz, letzte Aufgabe und Siegerehrung. Merry Christmas!</li>
+    </ol>
+    <p class="note">Leertaste = Lösung zeigen · Esc = schließen · „Neues Spiel“ zieht neue Aufgaben. Der Spielstand bleibt in diesem Browser gespeichert.</p>
+    <div class="row"><span class="gap"></span><button class="b1" id="closeRules" type="button">Let's go!</button></div>
   </div>
 </dialog>
 
@@ -168,153 +183,25 @@ footer{position:relative;z-index:1;padding:0 max(4vw,16px) 24px;color:#cfe8d6;fo
   <div class="mb" id="fBody"></div>
 </dialog>
 
-<dialog id="rules" aria-labelledby="rTitle">
-  <div class="mh" style="--c:#1e7b3c"><h2 id="rTitle">Spielregeln</h2></div>
-  <div class="mb" style="font-size:18px">
-    <ol style="margin:0;padding-left:1.2em;display:grid;gap:8px">
-      <li>Die Klasse spielt in bis zu 8 Gruppen (z. B. eine pro Bankreihe), die man einzeln an- und ausschalten kann. Das gold umrandete Team ist dran und wählt eine Zahl von 1 bis 23.</li>
-      <li>Die Lehrkraft öffnet das Türchen. Das Team hat 30 Sekunden (Timer) und antwortet auf Englisch.</li>
-      <li>Richtig? Punkte unten im Fenster vergeben. Falsch? Das nächste Team darf „klauen“.</li>
-      <li><b>Grumble-Alarm!</b> Mr Grumble will Punkte stehlen. Löst das Team die Aufgabe nicht, verliert es 2 Punkte.</li>
-      <li><b>Present!</b> schenkt Punkte, bei <b>Act it out!</b> wird pantomimisch geraten, <b>Snowball fight!</b> gibt allen einen Punkt.</li>
-      <li>Türchen <b>24</b> ist das große Finale: Videoclip „How the Grinch stole Christmas“, Grinch-Quiz, letzte Aufgabe und Siegerehrung. Merry Christmas!</li>
-    </ol>
-    <p style="margin:0;color:var(--muted)">Tipp: Leertaste zeigt die Lösung, Esc schließt das Fenster. Der Spielstand bleibt in diesem Browser gespeichert. „Neues Spiel“ zieht neue Fragen aus einem großen Pool, bereits gespielte Fragen kommen erst wieder, wenn alle einmal dran waren.</p>
-    <div class="row"><span class="gap"></span><button class="b1" id="closeRules" type="button">Let's go!</button></div>
-  </div>
+<dialog id="endDlg" aria-labelledby="eTitle">
+  <div class="mh" style="--c:#b8860b"><h2 id="eTitle">Scores</h2></div>
+  <div class="mb"><ol class="rank" id="rank"></ol>
+    <div class="row"><span class="gap"></span><button class="b3" id="closeEnd" type="button">Schließen</button></div></div>
 </dialog>
 
 <footer>Englisch Klasse 5 · Green Line 1, Unit 1 und 2 · Mr Grumble ist eine eigene Figur für dieses Spiel.</footer>
 <canvas id="confetti" aria-hidden="true"></canvas>
-
 <script>
 {
-// ===== Videoclip für das Finale: YouTube-Link oder Dateiname (z. B. 'finale.mp4') hier eintragen =====
-const VIDEO='https://www.youtube.com/watch?v=YOpKuQO1FkA';
-const VIDEO_START=59; // Sekunde, ab der das Video startet
-
-// Grinch-Quiz nach dem Video (Fragen vom Arbeitsblatt)
-const GQ=[
- ['Where do the Whos live?','In Who-ville.'],
- ['What are the Whos hanging?','Their stockings.'],
- ['How old is the Grinch? (How long has he hated Christmas?)','53 years.'],
- ['What is the name of the dog?','Max.'],
- ['What\'s the girl\'s name?','Cindy-Lou Who.'],
- ['Why did the girl get out of bed?','She wanted a cup of (cold) water.'],
- ['Name two of the presents the Grinch took away.','z. B. pop guns, bicycles, roller skates, drums, checkerboards …'],
- ['How high is Mount Crumpit?','3,000 feet (about 900 metres).'],
- ['What did the Grinch hear on Christmas morning?','Singing! The Whos were singing – happy and glad.'],
- ['What happened to the Grinch\'s heart?','It grew three sizes that day.'],
-];
-
 const COLORS=['#c8102e','#1e7b3c','#b8860b','#1f5fa8','#5b2a86','#d2691e','#0f7c8c','#b0306a'];
+const NAMES=['Rudolph','Snowflakes','Gingerbread','Jingle Bells','Candy Canes','Stars','Snowmen','Elves'];
 const DOORC=['#c8102e','#1e7b3c','#b8860b','#c8102e','#1e7b3c','#1f5fa8'];
-// sp: 1 = Geschenk/Bonus, 2 = alle Teams, 3 = Grumble-Alarm
-// ===== Fragenpool: bei jedem neuen Spiel werden neue Fragen gezogen =====
-const POOL={
- vocab:{c:'Vocabulary',p:1,q:[
-  ['What\'s „Radiergummi“ in English?','a rubber'],['What\'s „Federmäppchen“ in English?','a pencil case'],['What\'s „Wörterbuch“ in English?','a dictionary'],
-  ['What\'s „Lineal“ in English?','a ruler'],['What\'s „Heft“ in English?','an exercise book'],['What\'s „Glücksbringer“ in English?','a lucky charm'],
-  ['What\'s „Schultasche“ in English?','a schoolbag'],['What\'s „Bleistift“ in English?','a pencil'],['What are „Regel“ and „Geld“ in English?','rule · money',2],
-  ['What are „Süßigkeiten“ and „kaufen“ in English?','sweets · (to) buy',2],['What\'s „Mittagessen“ in English?','lunch'],['What\'s „Geschäft, Laden“ in English?','a shop'],
-  ['What\'s „Schuluniform“ in English?','a (school) uniform'],['What\'s „Klassenzimmer“ in English?','a classroom'],['What\'s „Kantine, Mensa“ in English?','a cafeteria'],
-  ['What\'s „Computerraum“ in English?','a computer room'],['What\'s „Füller, Kuli“ in English?','a pen'],['Name 4 colours in English.','z. B. red, green, blue, yellow, pink, orange, black, white …',2],
-  ['Count from 11 to 15 in English.','eleven, twelve, thirteen, fourteen, fifteen',2],['What\'s „Lehrer/Lehrerin“ in English?','a teacher'],['What\'s „Freund/Freundin“ in English?','a friend'],
-  ['What\'s „Englischbuch“ in English?','an English book'],['What\'s „Klassenkamerad/in“ in English?','a classmate']]},
- aan:{c:'a or an?',p:2,q:[
-  ['Santa has got ___ elf, ___ present and ___ orange pencil.','an elf · a present · an orange pencil'],['I\'ve got ___ apple, ___ ruler and ___ exercise book.','an apple · a ruler · an exercise book'],
-  ['Mr Grumble has got ___ old sack and ___ red hat.','an old sack · a red hat'],['Is that ___ English book or ___ dictionary?','an English book · a dictionary'],
-  ['There\'s ___ angel and ___ star on the tree.','an angel · a star'],['She\'s got ___ umbrella and ___ uniform.','an umbrella · a uniform (yu-, gesprochen wie „ju“!)'],
-  ['I want ___ ice cream and ___ orange.','an ice cream · an orange'],['He\'s ___ elf. He\'s got ___ hat.','an elf · a hat']]},
- plural:{c:'Plural',p:2,q:[
-  ['one present – five ___<br>one box – two ___','presents · boxes'],['one star – ten ___<br>one family – two ___','stars · families'],['one mouse – three ___<br>one child – four ___','mice · children'],
-  ['one man – two ___<br>one woman – two ___','men · women'],['one hobby – two ___<br>one boy – two ___','hobbies · boys'],['one church – two ___<br>one candle – six ___','churches · candles'],
-  ['one dictionary – two ___<br>one pencil case – two ___','dictionaries · pencil cases'],['one city – three ___<br>one bus – two ___','cities · buses'],['one person – five ___<br>one tree – two ___','people · trees']]},
- have:{c:'have got / has got',p:1,q:[
-  ['Santa ___ got nine reindeer.','has (Santa has got nine reindeer.)'],['The elves ___ got a big workshop.','have'],['I ___ got a lucky charm in my schoolbag.','have'],
-  ['Mr Grumble ___ got a sack full of presents.','has'],['We ___ got a Christmas tree at home.','have'],['My sister ___ got a new pencil case.','has'],
-  ['Rudolph ___ got a red nose.','has'],['You ___ got a nice uniform!','have']]},
- be:{c:'to be',p:1,q:[
-  ['The elves ___ very busy today.','are'],['I ___ in Year 5.','am (I\'m in Year 5.)'],['Mr Grumble ___ very grumpy.','is'],['The presents ___ under the tree.','are'],
-  ['We ___ friends.','are'],['It ___ cold in December.','is'],['You ___ my best friend!','are'],['Santa and Rudolph ___ on the roof.','are']]},
- short:{c:'Short answers',p:1,q:[
-  ['Have you got a Christmas tree?<br>– Yes, ___.','Yes, I have.'],['Are the elves in the shop?<br>– No, ___.','No, they aren\'t.'],['Has Santa got a red hat?<br>– Yes, ___.','Yes, he has.'],
-  ['Is Mr Grumble nice?<br>– No, ___.','No, he isn\'t.'],['Are you eleven?<br>– Yes, ___.','Yes, I am.'],['Have your friends got a dog?<br>– No, ___.','No, they haven\'t.'],
-  ['Is it cold today?<br>– Yes, ___.','Yes, it is.'],['Has your teacher got a dictionary?<br>– Yes, ___.','Yes, she has. / Yes, he has.'],['Are we in the classroom?<br>– Yes, ___.','Yes, we are.']]},
- alarm:{c:'Grumble-Alarm!',p:2,sp:3,q:[
-  ['Has Mr Grumble got a friend?<br>– No, ___.','No, he hasn\'t.'],['Say it in English:<small>„Mr Grumble hat kein Geschenk.“</small>','Mr Grumble hasn\'t got a present.'],
-  ['Say it in English:<small>„Wir sind nicht müde.“</small>','We aren\'t tired. / We\'re not tired.'],['Say it in English:<small>„Hast du ein Wörterbuch?“</small>','Have you got a dictionary?'],
-  ['Say it in English:<small>„Sie hat zwei Brüder.“</small>','She has got two brothers.'],['Make a question:<small>Mr Grumble is in the shop.</small>','Is Mr Grumble in the shop?'],
-  ['Say it in English:<small>„Die Geschenke sind nicht unter dem Baum.“</small>','The presents aren\'t under the tree.'],['Say it in English:<small>„Ich habe kein Lineal.“</small>','I haven\'t got a ruler.']]},
- neg:{c:'Negative',p:2,q:[
-  ['Make it negative:<small>Rudolph has got a blue nose.</small>','Rudolph hasn\'t got a blue nose.'],['Make it negative:<small>I have got a sister.</small>','I haven\'t got a sister.'],
-  ['Make it negative:<small>The elves are tired.</small>','The elves aren\'t tired.'],['Make it negative:<small>Mr Grumble is happy.</small>','Mr Grumble isn\'t happy.'],
-  ['Make it negative:<small>We have got sweets.</small>','We haven\'t got sweets.'],['Make it negative:<small>I am in the cafeteria.</small>','I\'m not in the cafeteria.'],
-  ['Make it negative:<small>My friends are from London.</small>','My friends aren\'t from London.']]},
- question:{c:'Questions',p:2,q:[
-  ['Make a question:<small>Tom has got a lucky charm.</small>','Has Tom got a lucky charm?'],['Make a question:<small>The presents are in the sack.</small>','Are the presents in the sack?'],
-  ['Make a question:<small>You have got a pencil case.</small>','Have you got a pencil case?'],['Make a question:<small>Santa is in the shop.</small>','Is Santa in the shop?'],
-  ['Make a question:<small>They have got a dog.</small>','Have they got a dog?'],['Make a question:<small>Holly is eleven.</small>','Is Holly eleven?'],['Ask your neighbour: Where …? (be)<small>Frag, wo sein/ihr Federmäppchen ist.</small>','Where is your pencil case?']]},
- pron:{c:'Personal pronouns',p:1,q:[
-  ['Sophie and I are friends. ___ are in the cafeteria.','We'],['Look at Rudolph! ___ has got a red nose.','He'],['Look at the tree! ___ is very big.','It'],
-  ['The elves are busy. ___ have got a lot of work.','They'],['My grandma is nice. ___ has got a cat.','She'],['Tom and you are in Year 5. ___ are eleven.','You'],['The present is for me! ___ is from Santa.','It']]},
- mistake:{c:'Find the mistakes!',p:2,q:[
-  ['Find two mistakes:<small>„Santa have got a red hats.“</small>','Santa has got a red hat.'],['Find two mistakes:<small>„I has got a apple.“</small>','I have got an apple.'],
-  ['Find two mistakes:<small>„The elfs is busy.“</small>','The elves are busy.'],['Find two mistakes:<small>„She have got two pencil.“</small>','She has got two pencils.'],
-  ['Find two mistakes:<small>„We is in a classroom with three childs.“</small>','We are in a classroom with three children.'],['Find two mistakes:<small>„Mr Grumble are a elf.“</small>','Mr Grumble is an elf.']]},
- odd:{c:'Odd one out',p:1,q:[
-  ['Which word doesn\'t fit?<small>pen – ruler – sweets – pencil</small>','sweets (the others are things in your pencil case)'],['Which word doesn\'t fit?<small>red – pink – tutor – green</small>','tutor (the others are colours)'],
-  ['Which word doesn\'t fit?<small>classroom – sweets – computer room – cafeteria</small>','sweets (the others are rooms at school)'],['Which word doesn\'t fit?<small>brother – sister – ruler – mum</small>','ruler (the others are family)'],
-  ['Which word doesn\'t fit?<small>twelve – blue – nine – twenty</small>','blue (the others are numbers)'],['Which word doesn\'t fit?<small>am – is – are – has</small>','has (the others are forms of „be“)'],
-  ['Which word doesn\'t fit?<small>rubber – dictionary – exercise book – lunch</small>','lunch (the others are school things)']]},
- spell:{c:'Spelling bee',p:2,q:[
-  ['Spell the word letter by letter – in English:<small>dictionary</small>','D – I – C – T – I – O – N – A – R – Y'],['Spell the word letter by letter – in English:<small>uniform</small>','U – N – I – F – O – R – M'],
-  ['Spell the word letter by letter – in English:<small>rubber</small>','R – U – B – B – E – R'],['Spell the word letter by letter – in English:<small>Christmas</small>','C – H – R – I – S – T – M – A – S'],
-  ['Spell the word letter by letter – in English:<small>schoolbag</small>','S – C – H – O – O – L – B – A – G'],['Spell the word letter by letter – in English:<small>yellow</small>','Y – E – L – L – O – W'],
-  ['Spell your teacher\'s name letter by letter – in English!','Die Lehrkraft prüft.']]},
- haveq:{c:'have got: questions',p:2,q:[
-  ['___ your friends got a dog?<br>– Yes, they ___.','Have · have'],['___ Santa got a sleigh?<br>– Yes, he ___.','Has · has'],['___ you got a lucky charm?<br>– No, I ___.','Have · haven\'t'],
-  ['___ Mr Grumble got a present for you?<br>– No, he ___.','Has · hasn\'t'],['___ we got English today?<br>– Yes, we ___.','Have · have'],['___ your sister got a pencil case?<br>– Yes, she ___.','Has · has']]},
-};
-const FIXED={
- 6:{c:'Present!',q:'🎁 A present from Santa: your team gets 2 points right now!',s:'Merry Christmas! +2',p:2,sp:1},
- 12:{c:'Act it out!',q:'One person acts out a word from Unit 1 or 2 (z. B. ruler, schoolbag, sweets, lunch, uniform, rubber …). The team guesses in English – with a or an!',s:'Richtig geraten: +2',p:2,sp:1},
- 16:{c:'Snowball fight!',q:'❄️ Snowball fight! ALL teams get 1 point.',s:'+1 for every team',p:1,sp:2},
- 24:{c:'The Big Finale',q:'',s:'',p:3,fin:1},
-};
-const SLOT={1:'vocab',2:'aan',3:'plural',4:'have',5:'be',7:'vocab',8:'short',9:'alarm',10:'neg',11:'vocab',13:'question',14:'pron',15:'mistake',17:'neg',18:'odd',19:'alarm',20:'short',21:'vocab',22:'haveq',23:'spell'};
-const USEDKEY='adv-en5-grumble-used';
-function drawSet(){
- let used={};try{used=JSON.parse(localStorage.getItem(USEDKEY)||'{}')}catch(e){}
- const set={},taken={};
- for(const [n,type] of Object.entries(SLOT)){
-  const N=POOL[type].q.length;taken[type]=taken[type]||[];
-  let u=(used[type]||[]).filter(i=>i<N);
-  let free=[...Array(N).keys()].filter(i=>!u.includes(i)&&!taken[type].includes(i));
-  if(!free.length){u=[];free=[...Array(N).keys()].filter(i=>!taken[type].includes(i))}
-  const pick=free[Math.floor(Math.random()*free.length)];
-  set[n]=pick;taken[type].push(pick);u.push(pick);used[type]=u;
- }
- try{localStorage.setItem(USEDKEY,JSON.stringify(used))}catch(e){}
- return set;
-}
-let T=[];
-function buildT(){
- T=[...Array(24)].map((_,k)=>{const n=k+1;if(FIXED[n])return FIXED[n];
-  const P=POOL[SLOT[n]],it=P.q[st.set[n]]||P.q[0];return {c:P.c,q:it[0],s:it[1],p:it[2]||P.p,sp:P.sp}});
-}
-
 const ORDER=[13,7,21,2,18,10,4,23,15,1,9,20,6,16,11,24,3,19,12,22,8,5,17,14];
-const DEF={teams:['Rudolph','Snowflakes','Gingerbread','Jingle Bells','Candy Canes','Stars','Snowmen','Elves'],scores:[0,0,0,0,0,0,0,0],active:[true,true,true,true,false,false,false,false],open:[],turn:0};
-const ACT=()=>st.teams.map((nm,i)=>({nm,i})).filter(t=>st.active[t.i]);
-const KEY='adv-en5-grumble';
-let st;
-const load=()=>{st=structuredClone(DEF);try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){st=Object.assign(structuredClone(DEF),s);for(const k of ['teams','scores','active'])while(st[k].length<8)st[k].push(DEF[k][st[k].length]);if(typeof s.n==='number'&&!s.active)st.active=DEF.active.map((_,i)=>i<s.n);delete st.n}}catch(e){}
- if(!st.set||Object.keys(st.set).length<Object.keys(SLOT).length)st.set=drawSet();buildT()};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Mr Grumble: eigene Figur (grün, rund, gelb-rot gestreifte Mütze, Sack)
 function grumble(mood){
  const mouth=mood==='happy'?'<path d="M48 84 Q60 96 72 84" stroke="#123a10" stroke-width="4" fill="none" stroke-linecap="round"/>':'<path d="M47 90 Q60 80 73 90" stroke="#123a10" stroke-width="4" fill="none" stroke-linecap="round"/>';
@@ -331,121 +218,267 @@ function grumble(mood){
  <circle cx="49" cy="68" r="2" fill="#111"/><circle cx="71" cy="68" r="2" fill="#111"/>${brows}${mouth}`;
 }
 $('logoGrumble').innerHTML=grumble('grumpy');
+// Grinch-Quiz nach dem Video (Fragen vom Arbeitsblatt)
+const GQ=[
+ ['Where do the Whos live?','In Who-ville.'],
+ ['What are the Whos hanging?','Their stockings.'],
+ ['How old is the Grinch? (How long has he hated Christmas?)','53 years.'],
+ ['What is the name of the dog?','Max.'],
+ ['What\'s the girl\'s name?','Cindy-Lou Who.'],
+ ['Why did the girl get out of bed?','She wanted a cup of (cold) water.'],
+ ['Name two of the presents the Grinch took away.','z. B. pop guns, bicycles, roller skates, drums, checkerboards …'],
+ ['How high is Mount Crumpit?','3,000 feet (about 900 metres).'],
+ ['What did the Grinch hear on Christmas morning?','Singing! The Whos were singing – happy and glad.'],
+ ['What happened to the Grinch\'s heart?','It grew three sizes that day.'],
+];
+// ---------- Aufgabenpool (Green Line 1, Unit 1 + 2) ----------
+const VOC=[['Radiergummi','a rubber'],['Federmäppchen','a pencil case'],['Wörterbuch','a dictionary'],['Lineal','a ruler'],['Heft','an exercise book'],['Glücksbringer','a lucky charm'],['Schultasche','a schoolbag'],['Bleistift','a pencil'],['Füller / Kuli','a pen'],['Regel','a rule'],['Geld','money'],['Süßigkeiten','sweets'],['kaufen','(to) buy'],['Mittagessen','lunch'],['Laden, Geschäft','a shop'],['Schuluniform','a (school) uniform'],['Klassenzimmer','a classroom'],['Kantine, Mensa','a cafeteria'],['Computerraum','a computer room'],['Lehrer / Lehrerin','a teacher'],['Freund / Freundin','a friend'],['Klassenkamerad/in','a classmate'],['Englischbuch','an English book'],['Hausaufgaben','homework'],['Tafel','a board'],['Schreibtisch','a desk'],['Schuljahr, Jahrgangsstufe','a year (z. B. Year 7)'],['Bruder / Schwester','a brother / a sister'],['Eltern','parents'],['Geschenk','a present'],['Weihnachtsbaum','a Christmas tree'],['müde','tired'],['glücklich, froh','happy'],['heute','today'],['jetzt','now'],['mit','with'],['Was ist los?','What\'s the matter? / What\'s wrong?'],['Entschuldigung!','Sorry! / Excuse me!'],['Tschüss!','Bye! / Goodbye!'],['Willkommen!','Welcome!']];
+const NOUNS=[['a','present'],['an','elf'],['an','orange pencil'],['an','apple'],['a','ruler'],['an','exercise book'],['a','uniform'],['an','umbrella'],['an','English book'],['a','dictionary'],['an','old sack'],['a','red hat'],['an','angel'],['a','star'],['an','ice cream'],['a','lucky charm'],['an','egg'],['a','yellow rubber'],['an','eleven-year-old boy'],['a','one-pound coin'],['an','idea'],['a','schoolbag']];
+const PLU=[['present','presents'],['box','boxes'],['family','families'],['mouse','mice'],['child','children'],['man','men'],['woman','women'],['person','people'],['hobby','hobbies'],['church','churches'],['dictionary','dictionaries'],['city','cities'],['bus','buses'],['boy','boys'],['foot','feet'],['tooth','teeth'],['elf','elves'],['shelf','shelves'],['knife','knives'],['sweet','sweets'],['day','days'],['glass','glasses'],['wish','wishes'],['party','parties'],['sheep','sheep'],['fish','fish'],['key','keys'],['baby','babies'],['watch','watches'],['pencil case','pencil cases']];
+const BE=[['The elves ___ very busy today. Santa ___ busy, too.','are · is'],['I ___ in Year 7. My brother ___ in Year 9.','am · is'],['___ you from London? – No, I ___ not.','Are · am'],['Mr Grumble ___ (not) happy. He ___ grumpy.','isn\'t · is'],['We ___ (not) at home. We ___ at school.','aren\'t · are'],['___ the presents under the tree? – Yes, they ___.','Are · are'],['It ___ cold today. The windows ___ white.','is · are'],['Where ___ my pencil case? – It ___ in your schoolbag.','is · is'],['My friends and I ___ in the cafeteria. ___ you there, too?','are · Are'],['Rudolph and Santa ___ on the roof. They ___ (not) in the house.','are · aren\'t']];
+const HAVE=[['Santa ___ got nine reindeer. The elves ___ got a big workshop.','has · have'],['I ___ got a lucky charm, but my sister ___ (not) got one.','have · hasn\'t'],['___ you got a dictionary? – No, I ___.','Have · haven\'t'],['Mr Grumble ___ got a sack. He ___ (not) got any friends.','has · hasn\'t'],['___ your parents got a car? – Yes, they ___.','Have · have'],['We ___ (not) got English today. We ___ got Maths.','haven\'t · have'],['___ Holly got a pencil case? – Yes, she ___.','Has · has'],['My teacher ___ got a red pen. I ___ got a blue pen.','has · have'],['___ the elves got presents for us? – No, they ___.','Have · haven\'t'],['___ it got a red nose? – Yes, it ___.','Has · has']];
+const SHORT=[['Have you got a Christmas tree?','Yes, I have. / No, I haven\'t.'],['Are the elves in the shop?','Yes, they are. / No, they aren\'t.'],['Has Santa got a red hat?','Yes, he has.'],['Is Mr Grumble nice?','No, he isn\'t.'],['Are you eleven?','Yes, I am. / No, I\'m not.'],['Have your friends got a dog?','Yes, they have. / No, they haven\'t.'],['Is it cold today?','Yes, it is. / No, it isn\'t.'],['Has your teacher got a dictionary?','Yes, she has. / Yes, he has.'],['Are we in the classroom?','Yes, we are.'],['Is your schoolbag red?','Yes, it is. / No, it isn\'t.'],['Have we got homework today?','Yes, we have. / No, we haven\'t.'],['Am I your English teacher?','Yes, you are.']];
+const NEG=[['Rudolph has got a blue nose.','Rudolph hasn\'t got a blue nose.'],['I have got a sister.','I haven\'t got a sister.'],['The elves are tired.','The elves aren\'t tired.'],['Mr Grumble is happy.','Mr Grumble isn\'t happy.'],['We have got sweets in our schoolbags.','We haven\'t got sweets in our schoolbags.'],['I am in the cafeteria.','I\'m not in the cafeteria.'],['My friends are from London.','My friends aren\'t from London.'],['You have got a lucky charm.','You haven\'t got a lucky charm.'],['Holly has got two dictionaries.','Holly hasn\'t got two dictionaries.'],['It is a nice present.','It isn\'t a nice present.']];
+const QUE=[['Tom has got a lucky charm.','Has Tom got a lucky charm?'],['The presents are in the sack.','Are the presents in the sack?'],['You have got a pencil case.','Have you got a pencil case?'],['Santa is in the shop.','Is Santa in the shop?'],['They have got a dog.','Have they got a dog?'],['Holly is eleven.','Is Holly eleven?'],['Your parents are at home.','Are your parents at home?'],['Mr Grumble has got a present for us.','Has Mr Grumble got a present for us?'],['We are in Year 7.','Are we in Year 7?'],['The elves have got red hats.','Have the elves got red hats?']];
+const WQ=[['Frag, wo das Wörterbuch ist.','Where is the dictionary?'],['Frag, wie alt Holly ist.','How old is Holly?'],['Frag, was in der Schultasche ist.','What\'s in your schoolbag?'],['Frag, wer der Lehrer ist.','Who is the teacher?'],['Frag, woher die Freunde kommen.','Where are your friends from?'],['Frag, wie der Hund heißt.','What\'s the dog\'s name? / What\'s the name of the dog?'],['Frag, welche Farbe der Glücksbringer hat.','What colour is the lucky charm?']];
+const PRON=[['<u>Sophie and I</u> are friends.','We are friends.'],['Look at <u>Rudolph</u>! ___ has got a red nose.','He'],['<u>The tree</u> is very big.','It is very big.'],['<u>The elves</u> are busy.','They are busy.'],['<u>My grandma</u> has got a cat.','She has got a cat.'],['<u>Tom and you</u> are in Year 7.','You are in Year 7.'],['<u>The present</u> is from Santa.','It is from Santa.'],['<u>Mr Grumble and his dog</u> are on the hill.','They are on the hill.'],['<u>Holly and I</u> have got a new teacher.','We have got a new teacher.'],['<u>Your pencil case</u> is under the desk.','It is under the desk.']];
+const ERR=[['Santa have got a red hats.','Santa has got a red hat.'],['I has got a apple.','I have got an apple.'],['The elfs is busy.','The elves are busy.'],['She have got two pencil.','She has got two pencils.'],['We is in a classroom with three childs.','We are in a classroom with three children.'],['Mr Grumble are a elf.','Mr Grumble is an elf.'],['Have Holly got a dictionarys?','Has Holly got dictionaries? / Has Holly got a dictionary?'],['My friends isn\'t at home. They is at school.','My friends aren\'t at home. They are at school.'],['I amn\'t tired. I are happy!','I\'m not tired. I\'m happy!'],['Are you got a uniform?','Have you got a uniform?']];
+const TR=[['Ich habe zwei Brüder und eine Schwester.','I have got two brothers and a sister.'],['Mein Federmäppchen ist in meiner Schultasche.','My pencil case is in my schoolbag.'],['Hast du ein Wörterbuch? – Nein.','Have you got a dictionary? – No, I haven\'t.'],['Wir sind nicht müde. Wir sind glücklich!','We aren\'t tired. We\'re happy!'],['Mr Grumble hat keine Freunde.','Mr Grumble hasn\'t got any friends. / Mr Grumble has got no friends.'],['Die Elfen haben rote Mützen.','The elves have got red hats.'],['Ist das dein Glücksbringer? – Ja.','Is that your lucky charm? – Yes, it is.'],['Holly ist elf. Sie ist in Klasse 7.','Holly is eleven. She is in Year 7.'],['Die Geschenke sind nicht unter dem Baum.','The presents aren\'t under the tree.'],['Hat Santa ein Rentier? – Ja.','Has Santa got a reindeer? – Yes, he has.'],['Wo sind meine Stifte?','Where are my pens?'],['Ich habe kein Lineal. Hast du eins?','I haven\'t got a ruler. Have you got one?'],['Unsere Lehrerin ist sehr nett.','Our teacher is very nice.'],['Kinder, habt ihr eure Hausaufgaben?','Children, have you got your homework?']];
+const PUZ=['Have you got a lucky charm in your schoolbag?','Mr Grumble hasn\'t got any presents.','The elves are very busy today.','My pencil case is under the desk.','Has Santa got nine reindeer?','We aren\'t in the cafeteria now.','Is your dictionary in the classroom?','My sister has got a red uniform.','Where are the presents for the children?','I\'m not tired, I\'m happy!'];
+const FRA=['Santa · has got · reindeer','we · aren\'t · school','an · elf · present','have got · dictionary · ?','pencil case · under','Mr Grumble · isn\'t · happy','children · have got · sweets','my friend · eleven'];
+const DIB=['There is a big Christmas tree. Under the tree there are three presents.','Mr Grumble has got a big sack. He is on a hill.','A pencil case, a ruler and a rubber are on the desk.','An elf has got a red hat and an orange pencil.','Two children are in a classroom. They have got schoolbags.','Santa has got a red sleigh and two reindeer.','A snowman has got a lucky charm and a dictionary.','Three mice are in a box under the tree.'];
+const SEC=['a ruler','a pencil case','a schoolbag','a dictionary','a lucky charm','a Christmas tree','a present','a reindeer','an elf','a uniform','a cafeteria','money','sweets','a snowman','a candle','a star'];
+const MIM=['a teacher','tired','happy','(to) buy sweets','an elf','Santa Claus','a reindeer','lunch','homework','a computer room','(to) read a dictionary','grumpy Mr Grumble'];
+const SPELL=['dictionary','uniform','rubber','Christmas','schoolbag','cafeteria','exercise book','classroom','children','presents','yellow','reindeer'];
+const ODD=[['pen – ruler – sweets – pencil','sweets (the others are things in your pencil case)'],['red – pink – tutor – green','tutor (the others are colours)'],['classroom – sweets – computer room – cafeteria','sweets (the others are rooms at school)'],['brother – sister – ruler – mum','ruler (the others are family)'],['twelve – blue – nine – twenty','blue (the others are numbers)'],['am – is – are – has','has (the others are forms of „be“)'],['rubber – dictionary – exercise book – lunch','lunch (the others are school things)'],['mice – children – men – box','box (the others are plurals)']];
+const FIN=[['3 Sätze über Christmas – mit have got, has got und haven\'t got.','z. B.: I have got a present for my mum. My dad has got a big tree. We haven\'t got snow.'],['3 Sätze über Mr Grumble – mit is, isn\'t und has got.','z. B.: Mr Grumble is green. He isn\'t happy. He has got a big sack.'],['3 Fragen an Santa – mit Have you got …? und Are you …?','z. B.: Have you got nine reindeer? Are you tired? Have you got a present for me?']];
+const BONUS=TR.map(([a,b])=>['Übersetzt: „'+a+'“',b]).concat(ERR.map(([a,b])=>['Findet die Fehler: „'+a+'“',b]));
 
+const G={
+ voc:()=>{const[de,en]=pick(VOC);return Math.random()<.75?{c:'Vocabulary',q:`What\'s „${de}“ in English?`,s:en,p:1}:{c:'Vocabulary',q:`Was heißt „${en.replace(/^\(to\) /,'')}“ auf Deutsch?`,s:de,p:1}},
+ aan:()=>{const n=shuffle(NOUNS).slice(0,3);return {c:'a or an?',q:'Santa has got '+n.map(x=>'___ '+x[1]).join(', ')+'.',s:n.map(x=>x[0]+' '+x[1]).join(' · '),p:2}},
+ plural:()=>{const n=shuffle(PLU).slice(0,3);return {c:'Plural',q:n.map(x=>'one '+x[0]+' – two ___').join('<br>'),s:n.map(x=>x[1]).join(' · '),p:2}},
+ be:()=>{const[q,s]=pick(BE);return {c:'to be',q,s,p:2}},
+ have:()=>{const[q,s]=pick(HAVE);return {c:'have got / has got',q,s,p:2}},
+ short:()=>{const[q,s]=pick(SHORT);return {c:'Short answers',q:q+'<small>Antwortet mit einer Kurzantwort.</small>',s,p:1}},
+ neg:()=>{const[q,s]=pick(NEG);return {c:'Negative',q:'Make it negative:<small>'+q+'</small>',s,p:2}},
+ que:()=>{const[q,s]=pick(QUE);return {c:'Questions',q:'Make a question:<small>'+q+'</small>',s,p:2}},
+ wq:()=>{const[q,s]=pick(WQ);return {c:'Ask a question',q:'Ask in English:<small>'+q+'</small>',s,p:2}},
+ pron:()=>{const[q,s]=pick(PRON);return {c:'Personal pronouns',q:'Use a pronoun for the underlined words:<small>'+q+'</small>',s,p:1}},
+ err:()=>{const[q,s]=pick(ERR);return {c:'Find the mistakes!',q:'Find ALL the mistakes:<small>„'+q+'“</small>',s,p:2}},
+ tr:()=>{const[q,s]=pick(TR);return {c:'Translate',q:'Say it in English:<small>„'+q+'“</small>',s,p:2}},
+ puz:()=>{const s=pick(PUZ),w=s.replace(/[?!.,]/g,'').split(' ');return {c:'Word puzzle',q:'Put the words in the right order:',chips:shuffle(w),s,p:2}},
+ fra:()=>({c:'Make a sentence!',q:'Make a sentence with:<small>'+pick(FRA)+'</small>',s:'Lehrkraft entscheidet: richtiger Satz = 2 Punkte',p:2}),
+ spell:()=>{const w=pick(SPELL);return {c:'Spelling bee',q:'Spell the word letter by letter – in English:<small>'+w+'</small>',s:w.toUpperCase().split('').map(c=>c===' '?'(space)':c).join(' – '),p:2}},
+ odd:()=>{const[q,s]=pick(ODD);return {c:'Odd one out',q:'Which word doesn\'t fit? Say why!<small>'+q+'</small>',s,p:1}},
+ dib:()=>({c:'Draw it! – Picture dictation',q:'All teams draw this sentence in 60 seconds:<small>'+pick(DIB)+'</small>',s:'Jedes Team mit passender Zeichnung bekommt 2 Punkte.',p:2,t:60,multi:1}),
+ sec:()=>({c:'Draw and guess!',q:'One child draws on the board, the team guesses in English (with a / an). Only the drawing child may see the word!',secret:pick(SEC),s:'Erraten = 2 Punkte',p:2,t:60}),
+ mim:()=>({c:'Act it out!',q:'One child acts out the word, the team guesses in English. Only that child may see the word!',secret:pick(MIM),s:'Erraten = 2 Punkte',p:2,t:60}),
+ regalo:()=>({c:'Present!',q:'🎁 A present from Santa: the team on turn gets 2 points!',s:'Merry Christmas!',p:2,sp:'regalo'}),
+ bola:()=>({c:'Snowball fight!',q:'❄️ Snowball fight! ALL teams get 1 point.',s:'+1 for every team',p:1,sp:'bola'}),
+ duende:()=>({c:'Grumble-Alarm!',q:'Mr Grumble helps you steal: the team on turn steals 2 points from a team of its choice!',s:'Wählt ein Team aus.',p:2,sp:'duende',grumble:1}),
+ ladron:()=>({c:'Cookie thief!',q:'🍪 The cookie thief strikes: the team on turn steals 1 point from the leading team!',s:'Klau beim Team mit den meisten Punkten.',p:1,sp:'ladron'}),
+ doble:()=>({c:'Double!',q:'✨ The next door counts double!',s:'Alle Punkte der nächsten Aufgabe × 2',p:0,sp:'doble'}),
+};
+const MIX=['voc','voc','voc','aan','plural','be','have','short','neg','que','wq','pron','err','tr','tr','puz','fra','spell','odd','dib','sec','mim'];
+const SPECIAL=['regalo','bola','duende','ladron','doble'];
+// ---------- Zustand ----------
+const VIDEO='https://www.youtube.com/watch?v=YOpKuQO1FkA';
+const VIDEO_START=59;
+const KEY='adv-en5-grumble-v2',SEENKEY='adv-en5-grumble-seen';
+function newDeck(){
+ let seen=[];try{seen=JSON.parse(localStorage.getItem(SEENKEY)||'[]')}catch(e){}
+ const S=new Set(seen),used=new Set(),deck=[];
+ const kinds=shuffle(MIX.concat(shuffle(SPECIAL).slice(0,1)));   // 23 Türen
+ const id=t=>t.q+'|'+(t.secret||'');
+ for(const k of kinds){let t,tries=0;do{t=G[k]();tries++}while((used.has(id(t))||(S.has(id(t))&&tries<15))&&tries<30);used.add(id(t));deck.push(t)}
+ // zwei weitere Sonder-Türchen
+ const idx=shuffle([...Array(23).keys()]).slice(0,2);const sp=shuffle(SPECIAL);idx.forEach((i,k)=>deck[i]=G[sp[k]]());
+ const[fq,fs]=pick(FIN);deck.push({c:'The Big Finale',q:fq,s:fs,p:3,fin:1});
+ try{localStorage.setItem(SEENKEY,JSON.stringify(seen.concat([...used]).slice(-160)))}catch(e){}
+ return deck;
+}
+const fresh=()=>({teams:NAMES.slice(),scores:Array(8).fill(0),active:[true,true,true,true,false,false,false,false],joker:Array(8).fill(true),open:[],turn:0,deck:newDeck(),dbl:false});
+const ACT=()=>[...Array(8).keys()].filter(i=>st.active[i]);
+let st;
+function load(){st=null;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.deck)st=s}catch(e){}
+ if(!st){st=fresh();try{const o=JSON.parse(localStorage.getItem('adv-en5-grumble')||'null');if(o){o.teams&&o.teams.forEach((t,i)=>{if(i<8)st.teams[i]=t});if(o.active)st.active=o.active.slice(0,8)}}catch(e){}}
+ while(st.teams.length<8)st.teams.push(NAMES[st.teams.length]);while(st.scores.length<8)st.scores.push(0);while(st.active.length<8)st.active.push(false);if(!st.joker)st.joker=Array(8).fill(true)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+
+// ---------- Darstellung ----------
+const tn=k=>esc(st.teams[k]||NAMES[k]);
 function renderGrid(){
- $('grid').innerHTML=ORDER.map((n,i)=>{const o=st.open.includes(n),t=T[n-1],c=DOORC[i%6];
-  return `<button type="button" class="door${o?' open':''}${n===24?' big':''}" style="--c:${c}" data-n="${n}" aria-label="Türchen ${n}${o?' (offen)':''}"><span class="bow"></span>${o?`<span><span class="gift">🎁</span><br><span class="n">${n}</span><br><span class="tag">${esc(t.c)}</span></span>`:`<span class="n">${n}</span>`}</button>`}).join('');
- const k=st.open.length;$('sackTxt').textContent=`🎁 ${k} / 24 presents back`;$('meter').style.width=(k/24*100)+'%';
+ $('grid').innerHTML=ORDER.map((n,i)=>{const o=st.open.includes(n),t=st.deck[n-1],c=DOORC[i%6];
+  return `<button type="button" class="door${o?' open':''}${n===24?' big':''}" style="--c:${c}" data-n="${n}" aria-label="Türchen ${n}${o?' (offen)':''}"><span class="bow"></span>${o?`<span><span class="gift">🎁</span><span class="n">${n}</span><span class="tag">${esc(t.c)}</span></span>`:`<span class="n">${n}</span>`}</button>`}).join('');
+ const k=st.open.length;$('sackTxt').textContent=`🎁 ${k} / 24 presents back`;$('meter').style.width=(k/24*100)+'%';$('dblFlag').hidden=!st.dbl;
 }
 function renderTeams(){
- $('teams').innerHTML=st.teams.map((nm,i)=>{const on=st.active[i];return `<div class="team${on&&i===st.turn?' turn':''}${on?'':' off'}" style="--tc:${COLORS[i]}">
-  <button type="button" class="on" data-tog="${i}" aria-pressed="${on}" aria-label="Gruppe ${i+1} ${on?'ausschalten':'anschalten'}" title="${on?'Gruppe ausschalten':'Gruppe anschalten'}">${i+1}</button><input id="tn${i}" value="${esc(nm)}" aria-label="Teamname ${i+1}">
-  <span class="score"><button type="button" data-d="-1" data-t="${i}" aria-label="Minus">−</button><b>${st.scores[i]}</b><button type="button" data-d="1" data-t="${i}" aria-label="Plus">+</button></span></div>`}).join('');
+ const A=ACT(),top=Math.max(10,...A.map(i=>st.scores[i]))+2;
+ $('teams').innerHTML=[...Array(8).keys()].map(i=>{const on=st.active[i];return `<div class="team${on&&i===st.turn?' turn':''}${on?'':' off'}" data-sel="${i}" style="--tc:${COLORS[i]}">
+  <button type="button" class="on" data-tog="${i}" aria-pressed="${on}" aria-label="Gruppe ${i+1} ${on?'ausschalten':'anschalten'}" title="${on?'Gruppe ausschalten':'Gruppe anschalten'}">${i+1}</button><input id="tn${i}" value="${tn(i)}" aria-label="Teamname ${i+1}">
+  <span class="score"><button type="button" data-d="-1" data-t="${i}" aria-label="Minus">−</button><b>${st.scores[i]}</b><button type="button" data-d="1" data-t="${i}" aria-label="Plus">+</button></span>
+  <span class="track" aria-hidden="true"><i style="width:${Math.max(3,st.scores[i]/top*100)}%"></i></span>
+  <button type="button" class="jk${st.joker[i]?'':' used'}" data-jk="${i}" title="Telefonjoker an/aus">Telefonjoker</button></div>`}).join('');
 }
+const fixTurn=()=>{if(!st.active[st.turn]){const a=ACT();st.turn=a.length?a[0]:0}};
 function render(){fixTurn();renderGrid();renderTeams();save()}
 
-let cur=null,tmr=null;
+// ---------- Türchen ----------
+let cur=null,tmr=null,mult=1,tried=[],spinT=null;
+const add=(k,v)=>{st.scores[k]=Math.max(0,st.scores[k]+v)};
+const P=n=>n+(n===1?' point':' points');
 function openDoor(n){
  if(n===24)return openFinale();
- cur=n;const t=T[n-1];const c=t.sp===3?'#2e7d32':DOORC[ORDER.indexOf(n)%6];
+ cur=n;const t=st.deck[n-1];const c=t.grumble?'#2e7d32':DOORC[ORDER.indexOf(n)%6];
+ mult=1;tried=[st.turn];
+ if(!t.sp&&st.dbl){mult=2;st.dbl=false}
+ const p=t.p*mult;
  $('dlg').style.setProperty('--c',c);
  $('dTitle').textContent='Door '+n;
- $('dPts').textContent=t.p+(t.p>1?' points':' point');
- $('dCat').textContent=t.c;
- $('dAlarm').innerHTML=t.sp===3?`<div class="alarm"><svg viewBox="0 0 120 120" aria-hidden="true">${grumble('grumpy')}</svg><span>Mr Grumble wants to steal your points! Richtig: +${t.p} Punkte. Falsch: Mr Grumble klaut 2 Punkte.</span></div>`:'';
- $('dQ').innerHTML=t.q;
- $('dSol').textContent=t.s;$('dSol').hidden=true;
- const teams=ACT();
- $('awardRow').innerHTML=t.sp===2?`<button class="award" type="button" style="--tc:#1e7b3c" data-all="1">+${t.p} für alle Teams</button>`:
-   teams.map(({nm,i:k})=>`<button class="award" type="button" style="--tc:${COLORS[k]}" data-k="${k}" data-v="${t.p}">+${t.p} ${esc(nm)}</button>`).join('')+
-   (t.sp===3?teams.map(({nm,i:k})=>`<button class="award minus" type="button" data-k="${k}" data-v="-2">−2 ${esc(nm)}</button>`).join(''):'');
- stopTimer();$('timer').textContent='';
- if(!st.open.includes(n)){st.open.push(n);render()}
- $('dlg').showModal();
+ $('dPts').textContent=t.sp==='doble'?'×2':(P(p)+(mult>1?' (double!)':''));
+ let h=`<p class="cat">${esc(t.c)}${t.sp?'':' · dran: '+tn(st.turn)}</p>`;
+ if(t.grumble)h+=`<div class="alarm"><svg viewBox="0 0 120 120" aria-hidden="true">${grumble('grumpy')}</svg><span>Mr Grumble is on your side this time …</span></div>`;
+ h+=`<p class="q">${t.q}</p>`;
+ if(t.chips)h+=`<div class="chips">${t.chips.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;
+ if(t.secret)h+=`<div class="row"><button class="bd" id="secBtn" type="button">Geheimwort zeigen (alle anderen wegschauen!)</button></div><div class="secret" id="secW" hidden>${esc(t.secret)}</div>`;
+ h+=`<p class="sol" id="dSol" hidden>${esc(t.s)}</p>`;
+ h+=`<div class="row">${t.sp?'':`<button class="b2" id="showSol" type="button">Lösung zeigen</button><button class="b3" id="timerBtn" type="button">${t.t||30} s Timer</button><span class="timer" id="timer" aria-live="polite"></span>`}<span class="gap"></span><button class="b3" id="closeDlg" type="button">Schließen</button></div>`;
+ if(t.sp==='regalo')h+=`<div class="row"><button class="b1" id="spGo" type="button">+2 für ${tn(st.turn)}</button></div>`;
+ else if(t.sp==='bola')h+=`<div class="row"><button class="b1" id="spGo" type="button">+1 für alle Teams</button></div>`;
+ else if(t.sp==='doble')h+=`<div class="row"><button class="b1" id="spGo" type="button">Aktivieren: nächste Tür ×2</button></div>`;
+ else if(t.sp==='ladron'){const lead=leader(st.turn);h+=lead<0?`<p class="note">Niemand hat mehr Punkte als ihr – Glück gehabt, Spitzenreiter!</p>`:`<div class="row"><button class="b1" id="spGo" type="button" data-k="${lead}">${tn(st.turn)} klaut 1 Punkt von ${tn(lead)}</button></div>`}
+ else if(t.sp==='duende')h+=`<p class="lab">${tn(st.turn)} klaut 2 Punkte von …</p><div class="row">${ACT().filter(k=>k!==st.turn).map(k=>`<button class="steal" type="button" style="--tc:${COLORS[k]}" data-du="${k}">${tn(k)}</button>`).join('')}</div>`;
+ else{
+  h+=`<p class="lab">Richtig – Punkte für:</p><div class="row">${ACT().map(k=>`<button class="aw" type="button" style="--tc:${COLORS[k]}" data-k="${k}">+${p} ${tn(k)}</button>`).join('')}</div>`;
+  if(!t.multi)h+=`<p class="lab">Falsch? Der Zufall entscheidet, wer klauen darf (+${p}, ${tn(st.turn)} verliert 1):</p><div class="row"><button class="bd" id="rndSteal" type="button">Zufallsteam darf klauen</button></div><div id="stealBox"></div>`;
+  h+=`<div id="dbl"></div>`;
+  if(st.joker[st.turn])h+=`<div class="row" id="jkRow"><button class="b3" id="useJk" type="button">Telefonjoker einsetzen (${tn(st.turn)})</button></div>`;
+  h+=`<p class="lab">Schneeflocke: schnellste richtige Antwort +1 extra</p><div class="row">${ACT().map(k=>`<button class="flake" type="button" style="--tc:${COLORS[k]}" data-fl="${k}">+1 ${tn(k)}</button>`).join('')}</div>`;
+ }
+ $('dBody').innerHTML=h;stopTimer();
+ if(!st.open.includes(n)){st.open.push(n);render()}else{render()}
+ if(!$('dlg').open)$('dlg').showModal();
 }
+function leader(me){let b=-1,v=st.scores[me];for(const k of ACT())if(k!==me&&st.scores[k]>v){v=st.scores[k];b=k}return b}
 function stopTimer(){clearInterval(tmr);tmr=null}
-function startTimer(sec=30,el=$('timer')){stopTimer();let s=sec;el.classList.remove('low');el.textContent=s+' s';
+function startTimer(sec,el=$('timer')){stopTimer();let s=sec;if(!el)return;el.classList.remove('low');el.textContent=s+' s';
  tmr=setInterval(()=>{s--;el.textContent=s+' s';el.classList.toggle('low',s<=10);if(s<=0){stopTimer();el.textContent='Time\'s up!'}},1000)}
+function showSol(){const s=$('dSol');if(s)s.hidden=false}
+function offerDouble(k,p){const box=$('dbl');if(!box||st.deck[cur-1].multi)return;
+ box.innerHTML=`<div class="row"><button class="bd" id="dblGo" type="button" data-k="${k}" data-p="${p}">Double or nothing! – ${tn(k)} riskiert ${p}</button></div>`}
+function rndSteal(p){
+ const box=$('stealBox');const cand=ACT().filter(k=>!tried.includes(k));
+ if(!cand.length){box.innerHTML='<p class="note">Kein Team mehr übrig – Lösung zeigen und weiter!</p>';showSol();return}
+ const btn=$('rndSteal');if(btn)btn.disabled=true;
+ box.innerHTML=`<div class="spin">${cand.map(k=>`<span style="--tc:${COLORS[k]}" data-c="${k}">${tn(k)}</span>`).join('')}</div>`;
+ const chips=[...box.querySelectorAll('span')];const win=pick(cand);let i=0;const steps=14+Math.floor(Math.random()*cand.length);
+ clearInterval(spinT);
+ const fin=()=>{clearInterval(spinT);chips.forEach(c=>c.classList.toggle('hit',+c.dataset.c===win));tried.push(win);
+  box.insertAdjacentHTML('beforeend',`<p class="lab" style="font-size:20px;color:${COLORS[win]}">${tn(win)} darf antworten!</p><div class="row">
+  <button class="b1" type="button" data-sy="${win}">Richtig: +${p} ${tn(win)}, −1 ${tn(st.turn)}</button><button class="steal" style="--tc:#c8102e" type="button" id="stNo">Auch falsch → nächstes Zufallsteam</button></div>`)};
+ if(RM||cand.length===1)return fin();
+ spinT=setInterval(()=>{chips.forEach((c,j)=>c.classList.toggle('hit',j===i%chips.length));i++;if(i>steps){const w=chips.findIndex(c=>+c.dataset.c===win);if(i%chips.length===(w+1)%chips.length)fin()}},110);
+}
+function bonusQ(k,p){const[q,s]=pick(BONUS);
+ $('dbl').innerHTML=`<p class="cat" style="margin-top:6px">Double or nothing! – Bonusfrage für ${tn(k)}</p><p class="q">${esc(q)}</p>
+ <p class="sol" id="bSol" hidden>${esc(s)}</p>
+ <div class="row"><button class="b2" id="bShow" type="button">Lösung zeigen</button><button class="b3" id="bTimer" type="button">30 s Timer</button><span class="timer" id="btimer" aria-live="polite"></span><span class="gap"></span>
+ <button class="b1" id="bYes" type="button" data-k="${k}" data-p="${p}">Richtig: +${p} (verdoppelt)</button><button class="steal" style="--tc:#c8102e" id="bNo" type="button" data-k="${k}" data-p="${p}">Falsch: −${p}</button></div>`}
 
-// ===== Finale =====
-function videoHTML(){
- if(!VIDEO)return '<div class="video"><p>🎬 Hier läuft der Videoclip.<br><small>(Der Clip wird noch eingebaut.)</small></p></div>';
- const y=VIDEO.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
- if(y)return `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${y[1]}?rel=0&start=${VIDEO_START||0}" title="Videoclip" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div><p style="margin:0;font-size:14px;color:var(--muted)">Startet das Video nicht? <a href="https://www.youtube.com/watch?v=${y[1]}&t=${VIDEO_START||0}s" target="_blank" rel="noopener">Auf YouTube öffnen</a></p>`;
- return `<div class="video"><video src="${esc(VIDEO)}" controls playsinline></video></div>`;
-}
-function steps(k){return `<div class="steps">${['1 · Video','2 · Grinch quiz','3 · Final task','4 · Winners'].map((s,i)=>`<span class="${i===k?'on':''}">${s}</span>`).join('')}</div>`}
-let gq=0;
+// ---------- Finale ----------
+let gq=0,finK=0;
+const stepsH=k=>`<div class="steps">${['1 · Video','2 · Grinch quiz','3 · Final task','4 · Winners'].map((x,i)=>`<span class="${i===k?'on':''}">${x}</span>`).join('')}</div>`;
+function videoHTML(){const y=VIDEO.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+ return `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${y[1]}?rel=0&start=${VIDEO_START}" title="Videoclip" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div><p style="margin:0;font-size:14px;color:var(--muted)">Startet das Video nicht? <a href="https://www.youtube.com/watch?v=${y[1]}&t=${VIDEO_START}s" target="_blank" rel="noopener">Auf YouTube öffnen</a></p>`}
 function finStep(k){
- const b=$('fBody');stopTimer();
- if(k===0){b.innerHTML=steps(0)+`<p class="q" style="font-size:clamp(22px,3vw,32px)">Christmas Eve! Mr Grumble has a famous cousin … <small>Watch: How the Grinch stole Christmas</small></p>${videoHTML()}<div class="row"><span class="gap"></span><button class="b3" type="button" data-close>Schließen</button><button class="b1" type="button" data-step="1">Weiter: Grinch quiz ▸</button></div>`}
- if(k===1){gq=gq||0;const [qq,aa]=GQ[gq];
-  b.innerHTML=steps(1)+`<p class="cat" style="--c:#1e7b3c;color:#1e7b3c">Grinch quiz · Question ${gq+1} / ${GQ.length} · 1 point</p>
-  <p class="q">${esc(qq)}</p><p class="sol" id="gSol" hidden>${esc(aa)}</p>
-  <div class="row"><button class="b2" type="button" id="gShow">Lösung zeigen</button><button class="b3" type="button" id="gTimer">30 s Timer</button><span class="timer" id="gTime"></span><span class="gap"></span>
-  ${gq>0?'<button class="b3" type="button" id="gPrev">◂ Zurück</button>':''}${gq<GQ.length-1?'<button class="b1" type="button" id="gNext">Nächste Frage ▸</button>':'<button class="b1" type="button" data-step="2">Weiter: Final task ▸</button>'}</div>
-  <div class="row">${ACT().map(({nm,i})=>`<button class="award" type="button" style="--tc:${COLORS[i]}" data-k="${i}" data-v="1">+1 ${esc(nm)}</button>`).join('')}</div>`;
-  $('gShow').onclick=()=>$('gSol').hidden=false;$('gTimer').onclick=()=>startTimer(30,$('gTime'));
-  if($('gNext'))$('gNext').onclick=()=>{gq++;finStep(1)};if($('gPrev'))$('gPrev').onclick=()=>{gq--;finStep(1)};}
- if(k===2){b.innerHTML=steps(2)+`<div class="alarm"><svg viewBox="0 0 120 120" aria-hidden="true">${grumble('happy')}</svg><span>The Grinch's heart grew three sizes – and Mr Grumble wants to be nice now, too! Help him with Christmas.</span></div>
-  <p class="q">Every team: say 3 sentences about Christmas.<small>Use: I have got … · My friend has got … · We haven't got … · Santa is …</small></p>
-  <p class="sol" id="fSol" hidden>z. B.: I have got a red hat. My friend has got a present for me. We haven't got a big tree. Santa is very nice. (1 Punkt pro richtigem Satz, max. 3)</p>
-  <div class="row"><button class="b2" type="button" id="fShow">Beispiel zeigen</button><button class="b3" type="button" id="fTimer">60 s Timer</button><span class="timer" id="fTime"></span><span class="gap"></span><button class="b1" type="button" data-step="3">Siegerehrung ▸</button></div>
-  <div class="row">${ACT().map(({nm,i})=>`<span style="display:flex;gap:4px;align-items:center"><b style="color:${COLORS[i]}">${esc(nm)}</b>${[1,2,3].map(v=>`<button class="award" type="button" style="--tc:${COLORS[i]};min-height:38px;padding:4px 12px" data-k="${i}" data-v="${v}">+${v}</button>`).join('')}</span>`).join('')}</div>`;
-  $('fShow').onclick=()=>$('fSol').hidden=false;$('fTimer').onclick=()=>startTimer(60,$('fTime'));}
- if(k===3){
-  const ranked=ACT().map(({nm,i})=>({nm,i,s:st.scores[i]})).sort((a,b)=>b.s-a.s);
-  const top=ranked.slice(0,3),order=top.length===3?[top[1],top[0],top[2]]:top.length===2?[top[1],top[0]]:top;
-  const hgt=r=>r===top[0]?220:r===top[1]?160:120,medal=r=>r===top[0]?'🥇':r===top[1]?'🥈':'🥉';
-  b.innerHTML=steps(3)+`<p class="q" style="text-align:center">🎄 All 24 presents are back! 🎄<small>Mr Grumble says: „Sorry! Merry Christmas, everyone!“</small></p>
-  <div class="podium">${order.map(r=>`<div style="--tc:${COLORS[r.i]};height:${hgt(r)}px"><em>${medal(r)}</em>${esc(r.nm)}<b>${r.s}</b></div>`).join('')}</div>
-  ${ranked.length>3?`<p style="text-align:center;margin:0">${ranked.slice(3).map(r=>`${esc(r.nm)}: ${r.s}`).join(' · ')}</p>`:''}
+ finK=k;const b=$('fBody');stopTimer();const fin=st.deck[23];
+ if(k===0)b.innerHTML=stepsH(0)+`<p class="q" style="font-size:clamp(22px,3vw,32px)">Christmas Eve! Mr Grumble has a famous cousin … <small>Watch: How the Grinch stole Christmas</small></p>${videoHTML()}<div class="row"><span class="gap"></span><button class="b3" type="button" data-close>Schließen</button><button class="b1" type="button" data-step="1">Weiter: Grinch quiz ▸</button></div>`;
+ if(k===1){const[q,a]=GQ[gq];b.innerHTML=stepsH(1)+`<p class="cat" style="color:#1e7b3c">Grinch quiz · Question ${gq+1} / ${GQ.length} · 1 point</p><p class="q">${esc(q)}</p><p class="sol" id="fSol" hidden>${esc(a)}</p>
+  <div class="row"><button class="b2" type="button" id="fShow">Lösung zeigen</button><button class="b3" type="button" id="fTimerBtn">30 s Timer</button><span class="timer" id="ftimer"></span><span class="gap"></span>
+  ${gq>0?'<button class="b3" type="button" id="fPrev">◂ Zurück</button>':''}${gq<GQ.length-1?'<button class="b1" type="button" id="fNext">Nächste Frage ▸</button>':'<button class="b1" type="button" data-step="2">Weiter: Final task ▸</button>'}</div>
+  <div class="row">${ACT().map(i=>`<button class="aw" type="button" style="--tc:${COLORS[i]}" data-fv="1" data-k="${i}">+1 ${tn(i)}</button>`).join('')}</div>`}
+ if(k===2)b.innerHTML=stepsH(2)+`<div class="alarm"><svg viewBox="0 0 120 120" aria-hidden="true">${grumble('happy')}</svg><span>The Grinch's heart grew three sizes – and Mr Grumble wants to be nice now, too!</span></div>
+  <p class="q">Every team in 1 minute: ${esc(fin.q)}</p><p class="sol" id="fSol" hidden>${esc(fin.s)} (1 Punkt pro richtigem Satz)</p>
+  <div class="row"><button class="b2" type="button" id="fShow">Beispiel zeigen</button><button class="b3" type="button" id="fTimerBtn">60 s Timer</button><span class="timer" id="ftimer"></span><span class="gap"></span><button class="b1" type="button" data-step="3">Siegerehrung ▸</button></div>
+  <div class="row">${ACT().map(i=>`<span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap"><b style="color:${COLORS[i]}">${tn(i)}</b>${[1,2,3].map(v=>`<button class="aw" type="button" style="--tc:${COLORS[i]};min-height:38px;padding:4px 12px" data-fv="${v}" data-k="${i}">+${v}</button>`).join('')}</span>`).join('')}</div>`;
+ if(k===3){const R=ACT().map(i=>({i,s:st.scores[i]})).sort((a,b)=>b.s-a.s);const top=R.slice(0,3);const ord=top.length===3?[top[1],top[0],top[2]]:top.length===2?[top[1],top[0]]:top;
+  const hg=r=>r===top[0]?220:r===top[1]?170:130,md=r=>r===top[0]?'🥇':r===top[1]?'🥈':'🥉';
+  b.innerHTML=stepsH(3)+`<p class="q" style="text-align:center">🎄 All 24 presents are back! 🎄<small>Mr Grumble says: „Sorry! Merry Christmas, everyone!“</small></p>
+  <div class="podium">${ord.map(r=>`<div style="--tc:${COLORS[r.i]};height:${hg(r)}px"><em>${md(r)}</em>${tn(r.i)}<b>${r.s}</b></div>`).join('')}</div>
+  ${R.length>3?`<p style="text-align:center;margin:0">${R.slice(3).map(r=>`${tn(r.i)}: ${r.s}`).join(' · ')}</p>`:''}
   <p class="q" style="text-align:center;color:var(--red)">Merry Christmas and Happy Holidays!</p>
-  <div class="row"><button class="b3" type="button" data-step="0">◂ Video</button><span class="gap"></span><button class="b1" type="button" data-close>Schließen</button></div>`;
-  confetti();}
+  <div class="row"><button class="b3" type="button" data-step="0">◂ Video</button><span class="gap"></span><button class="b1" type="button" data-close>Schließen</button></div>`;confetti()}
 }
-function openFinale(){
- if(!st.open.includes(24)){st.open.push(24);render()}
- gq=0;for(let i=GQ.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[GQ[i],GQ[j]]=[GQ[j],GQ[i]]}$('finale').showModal();finStep(0);
-}
+function openFinale(){if(!st.open.includes(24)){st.open.push(24);render()}
+ gq=0;for(let i=GQ.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[GQ[i],GQ[j]]=[GQ[j],GQ[i]]}
+ $('finale').showModal();finStep(0)}
 $('fBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.step)finStep(+b.dataset.step);
  else if(b.hasAttribute('data-close'))$('finale').close();
- else if(b.dataset.v){st.scores[+b.dataset.k]+= +b.dataset.v;render();b.disabled=true;b.style.opacity=.5}});
+ else if(b.id==='fShow')$('fSol').hidden=false;
+ else if(b.id==='fTimerBtn')startTimer(finK===2?60:30,$('ftimer'));
+ else if(b.id==='fNext'){gq++;finStep(1)}else if(b.id==='fPrev'){gq--;finStep(1)}
+ else if(b.dataset.fv){add(+b.dataset.k,+b.dataset.fv);render();b.disabled=true}});
 $('finale').addEventListener('close',()=>{stopTimer();$('fBody').innerHTML=''});
 
+// ---------- Ereignisse ----------
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.door');if(b)openDoor(+b.dataset.n)});
-$('teams').addEventListener('click',e=>{const g=e.target.closest('button[data-tog]');if(g){const k=+g.dataset.tog;st.active[k]=!st.active[k];render();return}const b=e.target.closest('button[data-d]');if(!b)return;const k=+b.dataset.t;st.scores[k]+= +b.dataset.d;render()});
-$('teams').addEventListener('input',e=>{if(e.target.id?.startsWith('tn')){st.teams[+e.target.id.slice(2)]=e.target.value;save()}});
-$('teams').addEventListener('change',()=>render());
-const fixTurn=()=>{if(!st.active[st.turn]){const a=ACT();st.turn=a.length?a[0].i:0}};
+$('teams').addEventListener('click',e=>{const g=e.target.closest('button[data-tog]');if(g){const k=+g.dataset.tog;st.active[k]=!st.active[k];render();return}
+ const j=e.target.closest('button[data-jk]');if(j){const k=+j.dataset.jk;st.joker[k]=!st.joker[k];render();return}
+ const b=e.target.closest('button[data-d]');if(b){add(+b.dataset.t,+b.dataset.d);render();return}
+ if(e.target.closest('input'))return;const c=e.target.closest('.team');if(c&&!c.classList.contains('off')){st.turn=+c.dataset.sel;render()}});
 $('allOn').addEventListener('click',()=>{st.active=st.active.map(()=>true);render()});
 $('allOff').addEventListener('click',()=>{st.active=st.active.map(()=>false);render()});
-$('nextTeam').addEventListener('click',()=>{const a=ACT().map(t=>t.i);if(!a.length)return;const j=a.findIndex(i=>i>st.turn);st.turn=j<0?a[0]:a[j];render()});
-$('showSol').addEventListener('click',()=>{$('dSol').hidden=false});
-$('timerBtn').addEventListener('click',()=>startTimer());
-$('closeDlg').addEventListener('click',()=>$('dlg').close());
-$('dlg').addEventListener('close',stopTimer);
-$('awardRow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=T[cur-1];
- if(b.dataset.all){for(const {i} of ACT())st.scores[i]+=t.p}else{st.scores[+b.dataset.k]+= +b.dataset.v}
- $('dSol').hidden=false;render();b.disabled=true;b.style.opacity=.5});
-document.addEventListener('keydown',e=>{if($('dlg').open&&e.code==='Space'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('dSol').hidden=false}});
+$('teams').addEventListener('input',e=>{if(e.target.id&&e.target.id.startsWith('tn')){st.teams[+e.target.id.slice(2)]=e.target.value;save()}});
+$('teams').addEventListener('change',()=>render());
+$('nextTeam').addEventListener('click',()=>{const a=ACT();if(!a.length)return;const j=a.find(i=>i>st.turn);st.turn=j===undefined?a[0]:j;render()});
+$('dBody').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const t=st.deck[cur-1],p=t.p*mult;
+ if(b.id==='showSol')showSol();
+ else if(b.id==='timerBtn')startTimer(t.t||30);
+ else if(b.id==='closeDlg')$('dlg').close();
+ else if(b.id==='secBtn'){const w=$('secW');w.hidden=!w.hidden;b.textContent=w.hidden?'Geheimwort zeigen (alle anderen wegschauen!)':'Geheimwort verstecken'}
+ else if(b.id==='spGo'){
+  if(t.sp==='regalo')add(st.turn,2);
+  else if(t.sp==='bola')for(const k of ACT())add(k,1);
+  else if(t.sp==='doble')st.dbl=true;
+  else if(t.sp==='ladron'){const k=+b.dataset.k;if(st.scores[k]>0){add(k,-1);add(st.turn,1)}}
+  b.disabled=true;render()}
+ else if(b.dataset.du!==undefined){const k=+b.dataset.du,v=Math.min(2,st.scores[k]);add(k,-v);add(st.turn,v);b.closest('.row').querySelectorAll('button').forEach(x=>x.disabled=true);render()}
+ else if(b.dataset.k!==undefined&&b.classList.contains('aw')){const k=+b.dataset.k;add(k,p);showSol();b.disabled=true;render();offerDouble(k,p)}
+ else if(b.id==='useJk'){st.joker[st.turn]=false;$('jkRow').innerHTML=`<p class="note" style="font-size:20px;color:#2b1a12"><b>Telefonjoker!</b> ${tn(st.turn)} darf ein Kind aus einem anderen Team um Hilfe fragen – 15 Sekunden.</p>`;render()}
+ else if(b.dataset.fl!==undefined){add(+b.dataset.fl,1);b.closest('.row').querySelectorAll('button').forEach(x=>x.disabled=true);render()}
+ else if(b.id==='rndSteal')rndSteal(p);
+ else if(b.id==='stNo'){b.closest('.row').querySelectorAll('button').forEach(x=>x.disabled=true);$('stealBox').innerHTML='';rndSteal(p)}
+ else if(b.dataset.sy!==undefined){const k=+b.dataset.sy;add(k,p);add(st.turn,-1);showSol();b.closest('.row').querySelectorAll('button').forEach(x=>x.disabled=true);render();offerDouble(k,p)}
+ else if(b.id==='dblGo')bonusQ(+b.dataset.k,+b.dataset.p);
+ else if(b.id==='bShow')$('bSol').hidden=false;
+ else if(b.id==='bTimer')startTimer(30,$('btimer'));
+ else if(b.id==='bYes'||b.id==='bNo'){const k=+b.dataset.k,v=+b.dataset.p;add(k,b.id==='bYes'?v:-v);$('bSol').hidden=false;$('bYes').disabled=$('bNo').disabled=true;render()}
+});
+$('dlg').addEventListener('close',()=>{stopTimer();clearInterval(spinT)});
+document.addEventListener('keydown',e=>{if($('dlg').open&&e.code==='Space'&&!['INPUT','BUTTON'].includes(e.target.tagName)){e.preventDefault();showSol()}});
+// Zufallstür: Türchen 24 ist gesperrt, bis alle anderen offen sind
+$('randBtn').addEventListener('click',()=>{const closed=ORDER.filter(n=>n!==24&&!st.open.includes(n));
+ if(!closed.length){if(!st.open.includes(24)){const el=document.querySelector('.door[data-n="24"]');el.classList.add('pick');setTimeout(()=>{el.classList.remove('pick');openFinale()},1500)}else showEnd();return}
+ const n=pick(closed);const el=document.querySelector(`.door[data-n="${n}"]`);el.classList.add('pick');setTimeout(()=>{el.classList.remove('pick');openDoor(n)},1500)});
 $('rulesBtn').addEventListener('click',()=>$('rules').showModal());
 $('closeRules').addEventListener('click',()=>$('rules').close());
-$('resetBtn').addEventListener('click',()=>{if(!confirm('Neues Spiel mit neuen Fragen starten? Punkte und offene Türchen werden zurückgesetzt.'))return;const names=st.teams,act=st.active;st=structuredClone(DEF);st.teams=names;st.active=act;st.set=drawSet();buildT();render()});
+function showEnd(){const r=ACT().sort((a,b)=>st.scores[b]-st.scores[a]);$('rank').innerHTML=r.map((k,i)=>`<li style="--tc:${COLORS[k]}">${i+1}. ${tn(k)}<b>${st.scores[k]}</b></li>`).join('');$('endDlg').showModal()}
+$('endBtn').addEventListener('click',showEnd);
+$('closeEnd').addEventListener('click',()=>$('endDlg').close());
+$('resetBtn').addEventListener('click',()=>{if(!confirm('Neues Spiel mit neuen Aufgaben starten? Punkte und offene Türchen werden zurückgesetzt.'))return;const names=st.teams,act=st.active;st=fresh();st.teams=names;st.active=act;render()});
 
-// Schnee
+// Schnee + Konfetti
 const sc=$('snow'),sx=sc.getContext('2d');let flakes=[];
 function sizeSnow(){sc.width=innerWidth;sc.height=innerHeight;flakes=[...Array(Math.round(innerWidth/14))].map(()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:1+Math.random()*2.5,v:.3+Math.random()*.9,w:Math.random()*6}))}
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function snow(){sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle='rgba(255,255,255,.75)';
  for(const f of flakes){f.y+=f.v;f.w+=.01;f.x+=Math.sin(f.w)*.4;if(f.y>sc.height){f.y=-5;f.x=Math.random()*sc.width}sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill()}
- if(!reduce)requestAnimationFrame(snow)}
+ if(!RM)requestAnimationFrame(snow)}
 addEventListener('resize',sizeSnow);sizeSnow();snow();
-
-// Konfetti
-function confetti(){if(reduce)return;const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
- const cols=['#c8102e','#1e7b3c','#f2c14e','#fff','#3f9b3a'];const ps=[...Array(180)].map(()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6,a:Math.random()*6,col:cols[Math.floor(Math.random()*5)]}));
+function confetti(){if(RM)return;const c=$('confetti'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const cols=['#c8102e','#1e7b3c','#f2c14e','#fff','#3f9b3a'];const ps=[...Array(180)].map(()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,a:Math.random()*6,col:pick(cols)}));
  let t=0;(function f(){x.clearRect(0,0,c.width,c.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.col;x.fillRect(-5,-3,10,6);x.restore()}
  if(++t<260)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
 
