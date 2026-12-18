@@ -167,7 +167,7 @@ footer{position:relative;z-index:1;padding:0 max(4vw,16px) 24px;color:#cfe8d6;fo
       <li>Bis zu 8 Gruppen, einzeln an- und ausschaltbar. Das gold umrandete Team wählt eine Zahl (oder: <b>Zufallstür</b> – Türchen 24 ist dabei gesperrt, bis alle anderen offen sind).</li>
       <li>Aufgabe lösen, 30 Sekunden Bedenkzeit. Richtig? Punkte unten vergeben.</li>
       <li><b>Falsch?</b> Der <b>Zufallsgenerator</b> wählt ein anderes Team, das klauen darf: Richtig = es bekommt die Punkte, das Team, das dran war, verliert 1 Punkt. Wieder falsch? Nächstes Zufallsteam.</li>
-      <li><b>Double or nothing!</b> Nach einer richtigen Antwort darf das Team eine Bonusfrage wagen: richtig = Punkte verdoppelt, falsch = die Punkte sind weg.</li>
+      <li><b>Double or nothing!</b> Nach einer richtigen Antwort darf das Team eine Bonusfrage wagen: richtig = Punkte verdoppelt, falsch = die Punkte sind weg und der Zufallsgenerator wählt ein anderes Team, das die Bonusfrage klauen darf.</li>
       <li>Sonder-Türchen: <b>Present!</b>, <b>Snowball fight!</b>, <b>Grumble-Alarm!</b> (2 Punkte von einem Team klauen), <b>Cookie thief!</b> (1 Punkt vom Spitzenreiter), <b>Double!</b> (nächste Tür zählt doppelt), <b>Act it out!</b>, <b>Draw and guess!</b>, <b>Picture dictation</b>.</li>
       <li><b>Telefonjoker:</b> Jedes Team hat einen Joker pro Spiel – es darf ein Kind aus einem anderen Team um Hilfe fragen.</li>
       <li><b>Schneeflocke:</b> Schreiben alle mit, bekommt das schnellste richtige Team +1 extra.</li>
@@ -384,7 +384,19 @@ function bonusQ(k,p){const[q,s]=pick(BONUS);
  $('dbl').innerHTML=`<p class="cat" style="margin-top:6px">Double or nothing! – Bonusfrage für ${tn(k)}</p><p class="q">${esc(q)}</p>
  <p class="sol" id="bSol" hidden>${esc(s)}</p>
  <div class="row"><button class="b2" id="bShow" type="button">Lösung zeigen</button><button class="b3" id="bTimer" type="button">30 s Timer</button><span class="timer" id="btimer" aria-live="polite"></span><span class="gap"></span>
- <button class="b1" id="bYes" type="button" data-k="${k}" data-p="${p}">Richtig: +${p} (verdoppelt)</button><button class="steal" style="--tc:#c8102e" id="bNo" type="button" data-k="${k}" data-p="${p}">Falsch: −${p}</button></div>`}
+ <button class="b1" id="bYes" type="button" data-k="${k}" data-p="${p}">Richtig: +${p} (verdoppelt)</button><button class="steal" style="--tc:#c8102e" id="bNo" type="button" data-k="${k}" data-p="${p}">Falsch: −${p} → Zufallsteam darf klauen</button></div><div id="bStealBox"></div>`;btried=[k]}
+let btried=[];
+function bonusSteal(p){
+ const box=$('bStealBox');const cand=ACT().filter(k=>!btried.includes(k));
+ if(!cand.length){box.innerHTML='<p class="note">Kein Team mehr übrig – Lösung zeigen und weiter!</p>';$('bSol').hidden=false;return}
+ box.innerHTML=`<p class="lab">Zufallsgenerator: Wer darf die Bonusfrage klauen (+${p})?</p><div class="spin">${cand.map(k=>`<span style="--tc:${COLORS[k]}" data-c="${k}">${tn(k)}</span>`).join('')}</div>`;
+ const chips=[...box.querySelectorAll('span')];const win=pick(cand);let i=0;const steps=14+Math.floor(Math.random()*cand.length);
+ clearInterval(spinT);
+ const fin=()=>{clearInterval(spinT);chips.forEach(c=>c.classList.toggle('hit',+c.dataset.c===win));btried.push(win);
+  box.insertAdjacentHTML('beforeend',`<p class="lab" style="font-size:20px;color:${COLORS[win]}">${tn(win)} darf antworten!</p><div class="row"><button class="b1" type="button" data-bsy="${win}" data-p="${p}">Richtig: +${p} ${tn(win)}</button><button class="steal" style="--tc:#c8102e" type="button" id="bStNo" data-p="${p}">Auch falsch → nächstes Zufallsteam</button></div>`)};
+ if(RM||cand.length===1)return fin();
+ spinT=setInterval(()=>{chips.forEach((c,j)=>c.classList.toggle('hit',j===i%chips.length));i++;if(i>steps){const w=chips.findIndex(c=>+c.dataset.c===win);if(i%chips.length===(w+1)%chips.length)fin()}},110);
+}
 
 // ---------- Finale ----------
 let gq=0,finK=0;
@@ -455,7 +467,9 @@ $('dBody').addEventListener('click',e=>{
  else if(b.id==='dblGo')bonusQ(+b.dataset.k,+b.dataset.p);
  else if(b.id==='bShow')$('bSol').hidden=false;
  else if(b.id==='bTimer')startTimer(30,$('btimer'));
- else if(b.id==='bYes'||b.id==='bNo'){const k=+b.dataset.k,v=+b.dataset.p;add(k,b.id==='bYes'?v:-v);$('bSol').hidden=false;$('bYes').disabled=$('bNo').disabled=true;render()}
+ else if(b.id==='bYes'||b.id==='bNo'){const k=+b.dataset.k,v=+b.dataset.p;add(k,b.id==='bYes'?v:-v);$('bYes').disabled=$('bNo').disabled=true;render();if(b.id==='bYes')$('bSol').hidden=false;else bonusSteal(v)}
+ else if(b.dataset.bsy!==undefined){add(+b.dataset.bsy,+b.dataset.p);$('bSol').hidden=false;b.closest('.row').querySelectorAll('button').forEach(x=>x.disabled=true);render()}
+ else if(b.id==='bStNo'){const v=+b.dataset.p;$('bStealBox').innerHTML='';bonusSteal(v)}
 });
 $('dlg').addEventListener('close',()=>{stopTimer();clearInterval(spinT)});
 document.addEventListener('keydown',e=>{if($('dlg').open&&e.code==='Space'&&!['INPUT','BUTTON'].includes(e.target.tagName)){e.preventDefault();showSol()}});
