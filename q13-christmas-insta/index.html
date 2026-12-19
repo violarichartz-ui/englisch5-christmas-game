@@ -27,7 +27,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 textarea{min-height:100px;resize:vertical}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1 1 140px}
-.roles,.scenes{display:flex;flex-wrap:wrap;gap:6px}
+.scenes{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1.5px solid #cfd6e2;background:var(--soft);border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer;color:var(--ink);min-height:40px}
 .chip.on{background:var(--night);color:#fff;border-color:var(--night)}
 .scene{width:58px;height:58px;border-radius:12px;border:2px solid transparent;font-size:30px;display:grid;place-items:center;cursor:pointer}
@@ -68,18 +68,18 @@ canvas{width:100%;height:auto;border-radius:14px;background:#fff;display:block;b
       </ol>
     </div>
 
-    <label>1 · Who is posting?</label>
-    <div class="roles" id="roles"></div>
+    <label for="who">1 · Who is posting?</label>
+    <select id="who"></select>
     <div id="own">
       <div class="row">
         <div><label for="oemo">Emoji</label><input type="text" id="oemo" maxlength="4" value="🦊"></div>
-        <div><label for="oname">Character</label><input type="text" id="oname" maxlength="30" placeholder="e.g. the little girl"></div>
+        <div><label for="oname">Who are you?</label><input type="text" id="oname" maxlength="30" placeholder="e.g. the dog"></div>
       </div>
     </div>
 
     <div class="row">
-      <div><label for="user">Username</label><input type="text" id="user" maxlength="28"></div>
-      <div><label for="loc">Location</label><input type="text" id="loc" maxlength="30"></div>
+      <div><label for="user">Create a username</label><input type="text" id="user" maxlength="28" placeholder="e.g. fit_grandpa_75"></div>
+      <div><label for="loc">Location</label><input type="text" id="loc" maxlength="30" placeholder="e.g. Munich, Germany"></div>
     </div>
 
     <label>2 · Picture</label>
@@ -138,31 +138,32 @@ canvas{width:100%;height:auto;border-radius:14px;background:#fff;display:block;b
 <script>
 {
 const ROLES=[
-  {k:'fan',e:'😭',label:'A fan of the ad',user:'cried.at.the.ad',loc:'Somewhere on my sofa'},
-  {k:'critic',e:'🤨',label:'A critical viewer',user:'not_impressed_2026',loc:'Bavaria, Germany'},
-  {k:'char',e:'🎅',label:'Someone from the ad',user:'the.real.star.of.the.ad',loc:'Inside the commercial'},
-  {k:'brand',e:'📣',label:'The brand\u2019s social media team',user:'official.brand.team',loc:'Marketing Department'},
-  {k:'ai',e:'🤖',label:'An AI influencer',user:'totally.real.human.ai',loc:'The Cloud ☁️'},
-  {k:'own',e:'✏️',label:'Your own character',user:'',loc:''}
+  {k:'student',e:'🧑‍🎓',label:'Me – a student who watched the ad'},
+  {k:'grandad',e:'👴',label:'The granddad'},
+  {k:'granddaughter',e:'👧',label:'The granddaughter'},
+  {k:'daughter',e:'👩',label:'The daughter'},
+  {k:'soninlaw',e:'👨',label:'The son-in-law'},
+  {k:'daughterinlaw',e:'👱‍♀️',label:'The daughter-in-law'},
+  {k:'neighbour',e:'👀',label:'The nosy neighbour (always watching him!)'},
+  {k:'own',e:'✏️',label:'Someone else …'}
 ];
 const SCENES=[
   {e:'🎄',bg:['#1f4d3a','#0e2a20'],extra:['🎁','⭐','🎁']},
   {e:'📺',bg:['#13213c','#2b4170'],extra:['🍿','🎬','🍿']},
   {e:'❤️',bg:['#c8553d','#7d2b1e'],extra:['👨‍👩‍👧','🏠','👴']},
   {e:'😭',bg:['#6fb3e0','#2e6fa3'],extra:['💧','🧻','💧']},
-  {e:'🤖',bg:['#3a3f58','#16192a'],extra:['💡','⚡','💡']},
+  {e:'👴',bg:['#f6c26b','#d9822b'],extra:['💪','❤️','👧']},
+  {e:'🪟',bg:['#3a3f58','#16192a'],extra:['👀','🏠','👀']},
   {e:'❄️',bg:['#2b4170','#13213c'],extra:['⭐','🌙','⭐']}
 ];
-const DEF_COMMENTS=[['grandma_watches_tv','This made me cry! ❤️'],['',''],['','']];
+const DEF_COMMENTS=[['',''],['',''],['','']];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 let role=0,scene=0,upImg=null;
 
 function roleEmoji(){return ROLES[role].k==='own'?($('oemo').value.trim()||'🙂'):ROLES[role].e}
 function chips(){
-  const r=$('roles');r.innerHTML='';
-  ROLES.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.className='chip'+(i===role?' on':'');b.textContent=x.e+' '+x.label;
-    b.onclick=()=>{role=i;if(x.k!=='own'){$('user').value=x.user;$('loc').value=x.loc}else{$('user').value='';$('loc').value=''}chips();draw();save()};r.appendChild(b)});
+  $('who').value=String(role);
   $('own').style.display=ROLES[role].k==='own'?'block':'none';
   const s=$('scenes');s.innerHTML='';
   SCENES.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.className='scene'+(i===scene&&!upImg?' on':'');
@@ -237,7 +238,6 @@ function draw(){
   ctx.font='42px '+F;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#262626';ctx.fillText(roleEmoji(),76,72);
   ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#262626';
   ctx.font='600 34px '+F;ctx.fillText(user,140,loc?62:80);
-  if(ROLES[role].k==='brand'){const w=ctx.measureText(user).width;ctx.fillStyle='#3897f0';ctx.beginPath();ctx.arc(140+w+24,(loc?62:80)-11,13,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 18px '+F;ctx.fillText('✓',140+w+17,(loc?62:80)-4);ctx.fillStyle='#262626'}
   if(loc){ctx.font='28px '+F;ctx.fillText(loc,140,102)}
   ctx.font='bold 40px '+F;ctx.fillText('···',1000,80);
   drawScene(140);
@@ -279,10 +279,12 @@ function apply(d){
 }
 function reset(){
   role=0;scene=0;upImg=null;$('file').value='';
-  $('user').value=ROLES[0].user;$('loc').value=ROLES[0].loc;$('cap').value='';$('tags').value='';$('likes').value=124;$('time').value='2 HOURS AGO';
+  $('user').value='';$('loc').value='';$('cap').value='';$('tags').value='';$('likes').value=124;$('time').value='2 HOURS AGO';
   $('oemo').value='🦊';$('oname').value='';
   $('comments').innerHTML='';DEF_COMMENTS.forEach(c=>commentRow(c[0],c[1]));chips();draw();save();
 }
+$('who').innerHTML=ROLES.map((x,i)=>'<option value="'+i+'">'+x.e+' '+x.label+'</option>').join('');
+$('who').addEventListener('change',()=>{role=+$('who').value||0;chips();draw();save()});
 FIELDS.forEach(id=>$(id).addEventListener('input',()=>{draw();save()}));
 $('time').addEventListener('change',()=>{draw();save()});
 $('addc').onclick=()=>{if(document.querySelectorAll('.cm').length<8){commentRow('','');draw();save()}};
