@@ -70,9 +70,11 @@ footer{font-size:13px;color:var(--muted);text-align:center;margin-top:30px}
   <h2>1 · Listening</h2>
   <p class="sub">Watch the TED-Ed video and answer in English. Keywords are enough.</p>
   <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/z3Y-gsBKChc" title="Why are AI data centers using so much electricity? – TED-Ed" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+  <p class="hint">Source: TED-Ed, “Why are AI data centers using so much electricity?” – Sajan Saini (educator), Addison Anderson (narrator), Vicente Numpaque / Dr3i Studio (animation). <a href="https://www.youtube.com/watch?v=z3Y-gsBKChc" target="_blank" rel="noopener">Watch on YouTube</a> · <a href="https://ed.ted.com/lessons/why-are-ai-data-centers-using-so-much-electricity-sajan-saini" target="_blank" rel="noopener">TED-Ed lesson</a></p>
   <div id="listen-short"></div>
   <div id="listen-mc"></div>
   <button onclick="checkListening()">Check</button><span class="score" id="sc-listen"></span>
+  <p class="hint" id="transcript" hidden>Want to read along now? Official transcript: <a href="https://www.ted.com/talks/sajan_saini_why_are_ai_data_centers_using_so_much_electricity/transcript" target="_blank" rel="noopener">ted.com → “Read transcript”</a> (or on YouTube: “…more” → “Show transcript”).</p>
 </section>
 
 <section class="sketch" id="s-vocab">
@@ -175,6 +177,7 @@ function checkListening() {
     mark("#lm" + i, ok, ok ? "✓ 1/1" : `✗ 0/1 – correct: ${it.o[it.a]}`);
   });
   setScore("listening", pts, "#sc-listen");
+  $("#transcript").hidden = false;
 }
 
 // ---------- 2 Vocabulary ----------
