@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>No AI without energy – Q13 Online Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--purple:#A02B93;--green:#3f8f24;--red:#d23b3b;--ink:#222;--paper:#fdfcf8;--muted:#6b6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:18px 16px 60px}
+.hand{font-family:"Patrick Hand","Ink Free","Comic Sans MS",cursive}
+.sketch{border:2px solid var(--ink);border-radius:255px 12px 225px 12px/12px 225px 12px 255px}
+header{text-align:center;margin:8px 0 18px}
+.banner{display:inline-block;padding:8px 26px;border-color:var(--purple);color:var(--purple);font-size:clamp(26px,5vw,38px);background:#fff;box-shadow:3px 3px 0 #e6bfe0}
+header p{color:var(--muted);margin:8px 0 0}
+section{background:#fff;padding:18px 20px;margin:22px 0}
+h2{font-family:"Patrick Hand",cursive;font-size:28px;margin:0 0 4px;color:var(--purple);font-weight:400}
+.sub{color:var(--muted);margin:0 0 14px}
+.q{margin:14px 0}
+.q label,.q .qt{display:block;font-weight:700;margin-bottom:6px}
+input[type=text],textarea,select{font:inherit;width:100%;padding:8px 10px;border:2px solid #444;border-radius:12px 4px 10px 6px/6px 10px 4px 12px;background:#fffefa}
+textarea{min-height:140px}
+select{width:auto;max-width:100%}
+.opts label{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:4px 0;cursor:pointer}
+.opts input{margin-top:5px}
+button{font-family:"Patrick Hand",cursive;font-size:21px;padding:6px 20px;background:#fff;color:var(--purple);border:2px solid var(--purple);border-radius:255px 12px 225px 12px/12px 225px 12px 255px;cursor:pointer}
+button:hover{background:#fbeef9}
+button.primary{background:var(--purple);color:#fff}
+.fb{margin-top:6px;font-size:15px;min-height:1px}
+.ok{color:var(--green)} .no{color:var(--red)}
+.right input,.right select{border-color:var(--green);background:#f1faee}
+.wrong input,.wrong select{border-color:var(--red);background:#fdf0f0}
+.score{font-family:"Patrick Hand",cursive;font-size:22px;margin-left:12px}
+.video{position:relative;padding-top:56.25%;margin:6px 0 10px}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px}
+.cards{display:grid;gap:10px}
+.card{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 12px;border:2px dashed #999;border-radius:12px}
+.card .btns{display:flex;gap:6px}
+.card button{font-size:17px;padding:2px 12px}
+.card button.sel-p{background:var(--red);color:#fff;border-color:var(--red)}
+.card button.sel-s{background:var(--green);color:#fff;border-color:var(--green)}
+.card.right{border-color:var(--green);border-style:solid}.card.wrong{border-color:var(--red);border-style:solid}
+.gap{display:inline-block;margin:2px 0}
+.gaptext{line-height:2.3}
+.namebox{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.namebox input{flex:1 1 240px}
+#total{font-size:28px}
+.hint{font-size:14px;color:var(--muted)}
+footer{font-size:13px;color:var(--muted);text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="banner sketch hand">No AI without energy</div>
+  <p>Q13 · Science, Technology and Environment · Online practice with instant feedback</p>
+</header>
+
+<section class="sketch">
+  <h2>0 · Your name</h2>
+  <p class="sub">Please enter your first and last name so that your teacher can see that you have done the tasks.</p>
+  <div class="namebox"><input type="text" id="name" placeholder="First name Last name" autocomplete="name"></div>
+</section>
+
+<section class="sketch" id="s-listen">
+  <h2>1 · Listening</h2>
+  <p class="sub">Watch the TED-Ed video and answer in English. Keywords are enough.</p>
+  <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/z3Y-gsBKChc" title="Why are AI data centers using so much electricity? – TED-Ed" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+  <div id="listen-short"></div>
+  <div id="listen-mc"></div>
+  <button onclick="checkListening()">Check</button><span class="score" id="sc-listen"></span>
+</section>
+
+<section class="sketch" id="s-vocab">
+  <h2>2 · Words you need</h2>
+  <p class="sub">Match each word with its meaning.</p>
+  <div id="vocab"></div>
+  <button onclick="checkVocab()">Check</button><span class="score" id="sc-vocab"></span>
+</section>
+
+<section class="sketch" id="s-tf">
+  <h2>3 · Reading: true, false or not in the text?</h2>
+  <p class="sub">Use the text “No AI without energy – but maybe no climate action without AI?” from your handout.</p>
+  <div id="tf"></div>
+  <button onclick="checkTF()">Check</button><span class="score" id="sc-tf"></span>
+</section>
+
+<section class="sketch" id="s-sort">
+  <h2>4 · Problem or solution?</h2>
+  <p class="sub">Decide for each aspect from the video and the text: does technology harm the environment here (problem) or help it (solution)?</p>
+  <div class="cards" id="sort"></div>
+  <p></p>
+  <button onclick="checkSort()">Check</button><span class="score" id="sc-sort"></span>
+</section>
+
+<section class="sketch" id="s-gap">
+  <h2>5 · Sum it up</h2>
+  <p class="sub">Complete the summary with the right words.</p>
+  <div class="gaptext" id="gap"></div>
+  <p></p>
+  <button onclick="checkGap()">Check</button><span class="score" id="sc-gap"></span>
+</section>
+
+<section class="sketch" id="s-op">
+  <h2>6 · What do you think?</h2>
+  <p class="sub">“AI will do more good than harm for the environment.” Give your opinion in at least 40 words. Use one argument from the video or text and one of your own.</p>
+  <textarea id="opinion" placeholder="In my opinion …"></textarea>
+  <div class="hint" id="wc">0 words</div>
+</section>
+
+<section class="sketch" id="s-submit">
+  <h2>Hand it in</h2>
+  <p class="sub">Check all parts first – then send your results to your teacher.</p>
+  <div><span class="hand" id="total">Total: – / 45</span></div>
+  <p></p>
+  <button class="primary" onclick="submitAll()">Send to my teacher</button>
+  <div class="fb" id="sendfb"></div>
+</section>
+
+<footer>Video: TED-Ed, “Why are AI data centers using so much electricity?” (Sajan Saini). Text based on IEA (2025), Energy and AI, CC BY 4.0.</footer>
+</main>
+
+<script>
+// ===== Google Apps Script endpoint (Web-App URL) =====
+const ENDPOINT = "";
+
+const $ = s => document.querySelector(s);
+const norm = s => (s || "").toLowerCase().replace(/[’']/g, "").trim();
+const scores = {listening: null, vocab: null, reading: null, sorting: null, gaps: null};
+const MAX = {listening: 15, vocab: 6, reading: 8, sorting: 8, gaps: 8};
+const answers = {};
+
+// ---------- 1 Listening ----------
+const SHORT = [
+  {q: "Since 2019, how many large AI data center campuses have been built around the world?", need: [[/1[ ,.]?000|thousand/]], pts: 1, sol: "over 1,000"},
+  {q: "Name the TWO resources that each campus uses in amounts comparable to a town or a city.", need: [[/water/], [/electric|power|energy/]], pts: 2, sol: "water and electricity"},
+  {q: "Which kind of computer chip does most of the work in the server room?", need: [[/gpu|graphic/]], pts: 1, sol: "GPUs (graphics processing units)"},
+  {q: "What is the major problem caused by all this energy-intensive computing?", need: [[/heat|hot/]], pts: 1, sol: "heat"},
+  {q: "Name TWO methods that are used to cool the hardware.", any: [/tower/, /chill|cold water|water (pipe|loop)|pipe/, /liquid|dunk|immers|submer|bath/], needAny: 2, pts: 2, sol: "water towers · chilled water behind the server boards · dunking the hardware in a non-conductive liquid"},
+  {q: "What do optical fibres use to carry data instead of electric signals in copper wires?", need: [[/light|photon|laser/]], pts: 1, sol: "light"},
+  {q: "By how much could photonics reduce the power use of data centers, according to some experts?", need: [[/50|half|fifty/]], pts: 1, sol: "(nearly) 50 % / half"},
+  {q: "One GPU uses roughly as much energy as …", need: [[/16|sixteen/]], pts: 1, sol: "16 light bulbs"},
+  {q: "By 2028, US data centers alone could use as much energy as …", need: [[/\b8\b|eight/], [/new york|nyc/]], pts: 1, sol: "eight New York Cities"},
+];
+const MC = [
+  {q: "To meet their power needs, some AI companies have proposed …", o: ["moving their data centers to the North Pole.", "pairing new data centers with their own nuclear power plants.", "only running AI models at night.", "buying electricity from neighbouring countries."], a: 1},
+  {q: "All the GPUs in one data center together use enough energy to power about …", o: ["3,000 homes.", "30,000 homes.", "300,000 homes.", "3 million homes."], a: 2},
+  {q: "One of the alternatives mentioned in the video is …", o: ["smaller, topic-specific language models in micro data centers.", "replacing all GPUs with ordinary office computers.", "banning large AI models completely.", "storing all data on paper again."], a: 0},
+  {q: "In the end, the speaker argues that the energy problem of AI is …", o: ["already solved by new cooling technology.", "mainly a technical problem for engineers.", "a social question of how many resources we want to spend on smarter machines.", "not as serious as many people think."], a: 2},
+];
+$("#listen-short").innerHTML = SHORT.map((it, i) =>
+  `<div class="q" id="ls${i}"><label for="lsi${i}">${i + 1}. ${it.q}</label><input type="text" id="lsi${i}"><div class="fb"></div></div>`).join("");
+$("#listen-mc").innerHTML = MC.map((it, i) =>
+  `<div class="q" id="lm${i}"><span class="qt">${SHORT.length + i + 1}. ${it.q}</span><div class="opts">${it.o.map((o, k) =>
+    `<label><input type="radio" name="lm${i}" value="${k}"> <span>${o}</span></label>`).join("")}</div><div class="fb"></div></div>`).join("");
+
+function checkListening() {
+  let pts = 0; answers.listening = [];
+  SHORT.forEach((it, i) => {
+    const v = norm($("#lsi" + i).value); answers.listening.push(v);
+    let p = 0;
+    if (it.any) { const hits = it.any.filter(r => r.test(v)).length; p = Math.min(hits, it.needAny) * (it.pts / it.needAny); }
+    else { const hits = it.need.filter(g => g.some(r => r.test(v))).length; p = it.pts === 2 ? hits : (hits === it.need.length ? 1 : 0); }
+    pts += p;
+    mark("#ls" + i, p === it.pts, p === it.pts ? `✓ ${p}/${it.pts}` : `✗ ${p}/${it.pts} – possible answer: ${it.sol}`);
+  });
+  MC.forEach((it, i) => {
+    const sel = document.querySelector(`input[name=lm${i}]:checked`);
+    const v = sel ? +sel.value : -1; answers.listening.push(v);
+    const ok = v === it.a; if (ok) pts++;
+    mark("#lm" + i, ok, ok ? "✓ 1/1" : `✗ 0/1 – correct: ${it.o[it.a]}`);
+  });
+  setScore("listening", pts, "#sc-listen");
+}
+
+// ---------- 2 Vocabulary ----------
+const VOC = [
+  ["data centre", "a building full of servers that run online services"],
+  ["emissions", "gases such as CO2 that are released into the air"],
+  ["power grid", "the network that carries electricity to users"],
+  ["rebound effect", "when savings from efficiency are cancelled out by more use"],
+  ["silver bullet", "a simple, magic solution to a complicated problem"],
+  ["critical minerals", "raw materials that are essential for technology and hard to replace"],
+];
+const defs = VOC.map(v => v[1]).slice().sort();
+$("#vocab").innerHTML = VOC.map((v, i) =>
+  `<div class="q" id="vq${i}"><label for="vs${i}">${v[0]}</label><select id="vs${i}"><option value="">– choose –</option>${defs.map(d => `<option>${d}</option>`).join("")}</select><div class="fb"></div></div>`).join("");
+function checkVocab() {
+  let pts = 0; answers.vocab = [];
+  VOC.forEach((v, i) => { const s = $("#vs" + i).value; answers.vocab.push(s); const ok = s === v[1]; if (ok) pts++; mark("#vq" + i, ok, ok ? "✓" : `✗ – correct: ${v[1]}`); });
+  setScore("vocab", pts, "#sc-vocab");
+}
+
+// ---------- 3 True / False / Not in the text ----------
+const TF = [
+  ["Data centres used about 1.5 % of the world’s electricity in 2024.", "T", "Paragraph 1: about 415 TWh, roughly 1.5 % of the world’s total."],
+  ["By 2030, data centres are expected to use a little more electricity than Japan uses today.", "T", "Paragraph 1: slightly more than the whole of Japan uses today."],
+  ["Almost all refined gallium comes from the USA.", "F", "Paragraph 2: it comes from China."],
+  ["A single AI task needs more and more energy.", "F", "Paragraph 3: the energy for a single task is falling very fast."],
+  ["Total electricity use of AI is falling because the technology is more efficient.", "F", "Paragraph 3: total consumption keeps rising (rebound effect)."],
+  ["AI can help to detect methane leaks.", "T", "Paragraph 4: on satellite images."],
+  ["Germany is building most of the new AI data centres in Europe.", "NG", "Germany is not mentioned in the text."],
+  ["The IEA believes that AI alone can solve the climate crisis.", "F", "Paragraph 5: AI is no silver bullet; 5 % is far too small."],
+];
+$("#tf").innerHTML = TF.map((t, i) =>
+  `<div class="q" id="tq${i}"><span class="qt">${i + 1}. ${t[0]}</span><div class="opts" style="display:flex;gap:18px;flex-wrap:wrap">${[["T", "true"], ["F", "false"], ["NG", "not in the text"]].map(o =>
+    `<label><input type="radio" name="tf${i}" value="${o[0]}"> ${o[1]}</label>`).join("")}</div><div class="fb"></div></div>`).join("");
+function checkTF() {
+  let pts = 0; answers.reading = [];
+  TF.forEach((t, i) => { const s = document.querySelector(`input[name=tf${i}]:checked`); const v = s ? s.value : ""; answers.reading.push(v);
+    const ok = v === t[1]; if (ok) pts++; mark("#tq" + i, ok, (ok ? "✓ " : "✗ ") + t[2]); });
+  setScore("reading", pts, "#sc-tf");
+}
+
+// ---------- 4 Problem or solution ----------
+const SORT = [
+  ["More electricity demand can mean more CO2 if power comes from coal and gas.", "p"],
+  ["Satellite images analysed by AI can reveal methane leaks.", "s"],
+  ["Chips need critical minerals such as gallium – mostly from one country.", "p"],
+  ["AI plans smarter routes for trucks.", "s"],
+  ["Data center campuses use as much water as a small town.", "p"],
+  ["AI helps to balance power grids that depend on wind and solar power.", "s"],
+  ["People use AI more and more, so efficiency gains are eaten up.", "p"],
+  ["Optical fibres carry data as light with near-zero power loss.", "s"],
+];
+const sortState = Array(SORT.length).fill("");
+$("#sort").innerHTML = SORT.map((c, i) =>
+  `<div class="card" id="cd${i}"><span>${c[0]}</span><span class="btns"><button type="button" onclick="pick(${i},'p')" id="bp${i}">problem</button><button type="button" onclick="pick(${i},'s')" id="bs${i}">solution</button></span></div>`).join("");
+function pick(i, v) { sortState[i] = v; $("#bp" + i).className = v === "p" ? "sel-p" : ""; $("#bs" + i).className = v === "s" ? "sel-s" : ""; }
+function checkSort() {
+  let pts = 0; answers.sorting = sortState.slice();
+  SORT.forEach((c, i) => { const ok = sortState[i] === c[1]; if (ok) pts++; const el = $("#cd" + i); el.classList.remove("right", "wrong"); el.classList.add(ok ? "right" : "wrong"); });
+  setScore("sorting", pts, "#sc-sort");
+}
+
+// ---------- 5 Gap text ----------
+const BANK = ["demand", "double", "efficient", "rebound", "grids", "emissions", "silver bullet", "decisions"];
+const GAPTXT = "The electricity {0} of data centres is set to more than {1} by 2030. Although each single AI task is becoming more {2}, total consumption keeps rising – economists call this a {3} effect. On the other hand, AI can help to balance power {4} and to cut {5}. But AI is no {6}: in the end, good political {7} matter most.";
+const bankSorted = BANK.slice().sort();
+$("#gap").innerHTML = GAPTXT.replace(/\{(\d)\}/g, (m, n) =>
+  `<span class="gap" id="gq${n}"><select id="gs${n}"><option value="">……</option>${bankSorted.map(w => `<option>${w}</option>`).join("")}</select></span>`);
+function checkGap() {
+  let pts = 0; answers.gaps = [];
+  BANK.forEach((w, i) => { const s = $("#gs" + i).value; answers.gaps.push(s); const ok = s === w; if (ok) pts++; const el = $("#gq" + i); el.classList.remove("right", "wrong"); el.classList.add(ok ? "right" : "wrong"); });
+  setScore("gaps", pts, "#sc-gap");
+}
+
+// ---------- helpers ----------
+function mark(sel, ok, txt) { const el = $(sel); el.classList.remove("right", "wrong"); el.classList.add(ok ? "right" : "wrong");
+  const fb = el.querySelector(".fb"); fb.className = "fb " + (ok ? "ok" : "no"); fb.textContent = txt; }
+function setScore(k, pts, sel) { scores[k] = pts; $(sel).textContent = `${fmt(pts)} / ${MAX[k]}`; updateTotal(); }
+const fmt = n => Number.isInteger(n) ? n : n.toFixed(1);
+function updateTotal() { const t = Object.values(scores).reduce((a, b) => a + (b || 0), 0); $("#total").textContent = `Total: ${fmt(t)} / 45`; return t; }
+const words = s => (s.trim().match(/\S+/g) || []).length;
+$("#opinion").addEventListener("input", e => { $("#wc").textContent = words(e.target.value) + " words"; });
+
+async function submitAll() {
+  const fb = $("#sendfb");
+  const name = $("#name").value.trim().replace(/\s+/g, " ");
+  if (name.split(" ").length < 2) { fb.className = "fb no"; fb.textContent = "Please enter your first AND last name at the top."; $("#name").focus(); return; }
+  const missing = Object.keys(scores).filter(k => scores[k] === null);
+  if (missing.length) { fb.className = "fb no"; fb.textContent = "Please press “Check” in every part first (missing: " + missing.join(", ") + ")."; return; }
+  if (words($("#opinion").value) < 40) { fb.className = "fb no"; fb.textContent = "Your opinion in part 6 needs at least 40 words."; return; }
+  if (!ENDPOINT) { fb.className = "fb no"; fb.textContent = "Sending is not switched on yet – please tell your teacher."; return; }
+  const total = updateTotal();
+  const data = {name, ...scores, total, max: 45, opinion: $("#opinion").value.trim(), answers};
+  fb.className = "fb"; fb.textContent = "Sending …";
+  try {
+    await fetch(ENDPOINT, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(data)});
+    fb.className = "fb ok"; fb.textContent = `Thank you, ${name.split(" ")[0]}! Your results (${fmt(total)}/45) have been sent.`;
+  } catch (e) { fb.className = "fb no"; fb.textContent = "Sending failed – please check your internet connection and try again."; }
+}
+</script>
+</body>
+</html>
